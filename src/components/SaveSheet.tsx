@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EMOTION_BY_ID } from "../data/emotions";
 import { toDatetimeLocal, fromDatetimeLocal } from "../lib/datetime";
 import { normaliseTags } from "../lib/entries";
@@ -10,7 +10,8 @@ export interface SaveSheetProps {
   initialTags: string[];
   initialNote: string;
   knownTags: string[];
-  onCancel: () => void;
+  /** Once the sheet has finished leaving. */
+  onClosed: (saved: boolean) => void;
   onSave: (at: Date, tags: string[], note: string) => void;
 }
 
@@ -26,7 +27,7 @@ export function SaveSheet({
   initialTags,
   initialNote,
   knownTags,
-  onCancel,
+  onClosed,
   onSave,
 }: SaveSheetProps) {
   const [when, setWhen] = useState(() => toDatetimeLocal(initialAt));
@@ -35,13 +36,23 @@ export function SaveSheet({
   const [draft, setDraft] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
 
+  // Saving happens at once; only the sheet takes its time to leave.
+  const [closing, setClosing] = useState(false);
+  const close = useCallback(
+    (saved: boolean) => {
+      setClosing(true);
+      window.setTimeout(() => onClosed(saved), 200);
+    },
+    [onClosed],
+  );
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCancel();
+      if (event.key === "Escape" && !closing) close(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, [close, closing]);
 
   const addTag = (raw: string) => {
     const [tag] = normaliseTags([raw]);
@@ -58,15 +69,15 @@ export function SaveSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center"
-      onClick={(event) => event.target === event.currentTarget && onCancel()}
+      className={`fixed inset-0 z-50 flex animate-fade items-end justify-center bg-black/40 transition-opacity duration-200 sm:items-center ${closing ? "opacity-0" : ""}`}
+      onClick={(event) => event.target === event.currentTarget && !closing && close(false)}
     >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[88vh] w-full animate-rise overflow-y-auto rounded-t-3xl bg-[var(--color-surface)] p-5 sm:max-w-md sm:rounded-3xl"
+        className={`max-h-[88vh] w-full animate-sheet overflow-y-auto rounded-t-3xl bg-[var(--color-surface)] p-5 sm:max-w-md sm:animate-rise sm:rounded-3xl transition-transform duration-200 ease-in ${closing ? "translate-y-full sm:translate-y-3" : ""}`}
         style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
       >
         <h2 className="text-lg font-semibold">{title}</h2>
@@ -158,15 +169,20 @@ export function SaveSheet({
         <div className="mt-6 flex gap-2">
           <button
             type="button"
-            onClick={onCancel}
+            disabled={closing}
+            onClick={() => close(false)}
             className="min-h-12 rounded-xl border border-[var(--color-line)] px-5 text-sm font-medium"
           >
             Cancel
           </button>
           <button
             type="button"
-            disabled={!parsed}
-            onClick={() => parsed && onSave(parsed, tags, note)}
+            disabled={!parsed || closing}
+            onClick={() => {
+              if (!parsed) return;
+              onSave(parsed, tags, note);
+              close(true);
+            }}
             className="min-h-12 flex-1 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-on-accent)] disabled:opacity-40"
           >
             Save

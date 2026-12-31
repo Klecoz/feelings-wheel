@@ -8,6 +8,10 @@ import { keepUpToDate } from "./pwa";
 import { requestPersistentStorage } from "./lib/persistence";
 
 followSystemTheme();
+
+// Safari on iPhone ignores :active until something listens for touches.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 keepUpToDate();
 
 // Ask once, on every start: the answer can change when the app is installed.

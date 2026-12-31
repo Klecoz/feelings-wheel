@@ -15,7 +15,13 @@ import { Wedge } from "./Wedge";
 const SIZE = 400;
 const CENTRE = SIZE / 2;
 const RADIUS = 197;
-const DURATION = 460;
+const DURATION = 540;
+/** When the old words are gone, and when the new ones start to appear. */
+const WORDS_OUT = 80;
+const WORDS_IN = 150;
+/** A second tap this soon was aimed at the wheel as it looked before. */
+const TOO_SOON = 350;
+const RINGS = ["core", "secondary", "tertiary"] as const;
 
 export interface WheelProps {
   focusedCoreId: string | null;
@@ -46,6 +52,10 @@ export function Wheel({
 
   const current = useRef<Layout>(computeLayout(focusedCoreId, overviewMode));
   const frame = useRef<number | null>(null);
+  /** How visible each ring's words are, apart from the wedges beneath them. */
+  const fades = useRef({ core: 1, secondary: 1, tertiary: 1 });
+  const started = useRef(false);
+  const openedAt = useRef(-Infinity);
   const styles = useRef<Map<string, LabelStyle>>(new Map());
 
   const lines = useMemo(
@@ -79,7 +89,9 @@ export function Wheel({
           "transform",
           `translate(${at.x.toFixed(2)} ${at.y.toFixed(2)}) rotate(${labelRotation(angle, orientation).toFixed(2)})`,
         );
-        label.setAttribute("opacity", style?.hidden ? "0" : wedge.opacity.toFixed(3));
+        // The steep power keeps words off wedges still too thin to hold them.
+        const fade = fades.current[RINGS[id.split(".").length - 1] ?? "core"];
+        label.setAttribute("opacity", style?.hidden ? "0" : (wedge.opacity ** 6 * fade).toFixed(3));
       }
     }
   }, []);
@@ -101,10 +113,12 @@ export function Wheel({
 
   useEffect(() => {
     const to = computeLayout(focusedCoreId, overviewMode);
-    sizeText(to, focusedCoreId);
 
-    if (prefersReducedMotion()) {
+    if (!started.current || prefersReducedMotion()) {
+      started.current = true;
+      fades.current = { core: 1, secondary: 1, tertiary: 1 };
       current.current = to;
+      sizeText(to, focusedCoreId);
       paint(to);
       return;
     }
@@ -112,11 +126,29 @@ export function Wheel({
     // Start from wherever the wheel actually is, so interrupting a zoom
     // half-way redirects it instead of snapping back.
     const from = new Map(current.current);
-    const started = performance.now();
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    const fadedFrom = { ...fades.current };
+    const begun = performance.now();
+    let restyled = false;
 
     const step = (now: number) => {
-      const t = Math.min(1, (now - started) / DURATION);
+      const elapsed = Math.max(0, now - begun);
+      const t = Math.min(1, elapsed / DURATION);
+
+      // Words change size and angle between the two views. They slip out, change
+      // while unseen, and come back ring by ring from the center.
+      if (elapsed < WORDS_OUT) {
+        const left = 1 - elapsed / WORDS_OUT;
+        for (const ring of RINGS) fades.current[ring] = fadedFrom[ring] * left;
+      } else {
+        if (!restyled) {
+          restyled = true;
+          sizeText(to, focusedCoreId);
+        }
+        RINGS.forEach((ring, i) => {
+          fades.current[ring] = Math.min(1, Math.max(0, (elapsed - WORDS_IN - i * 70) / 200));
+        });
+      }
+
       const blended = lerpLayout(from, to, easeOutQuart(t));
       current.current = blended;
       paint(blended);
@@ -160,9 +192,11 @@ export function Wheel({
       // Tapping a core is how you open it; tapping the one already open is how
       // you choose it as your word.
       if (node.ring === "core" && focusedCoreId !== node.id) {
+        openedAt.current = performance.now();
         onFocus(node.id);
         return;
       }
+      if (performance.now() - openedAt.current < TOO_SOON) return;
       onPick(id);
     },
     [focusedCoreId, onFocus, onPick],
@@ -173,7 +207,7 @@ export function Wheel({
   return (
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
-      className="block h-full max-h-full overflow-visible w-full touch-manipulation select-none"
+      className="block h-full max-h-full animate-bloom overflow-visible w-full touch-manipulation select-none"
       preserveAspectRatio="xMidYMid meet"
       role="group"
       aria-label="Feelings wheel"
@@ -208,7 +242,7 @@ export function Wheel({
         style={{ pointerEvents: "none" }}
       >
         {focused ? (
-          <>
+          <g key={focused.id} className="animate-fade">
             <path
               d={`M ${CENTRE + 3} ${CENTRE - 17} l -6 6 l 6 6`}
               fill="none"
@@ -220,9 +254,9 @@ export function Wheel({
             <text x={CENTRE} y={CENTRE + 7} fontSize={11.5} fontWeight={700}>
               {focused.label}
             </text>
-          </>
+          </g>
         ) : (
-          <text x={CENTRE} y={CENTRE - 6} fontSize={10.5} fontWeight={600}>
+          <text key="rest" className="animate-fade" x={CENTRE} y={CENTRE - 6} fontSize={10.5} fontWeight={600}>
             Tap a
             <tspan x={CENTRE} dy="1.2em">
               feeling

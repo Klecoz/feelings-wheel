@@ -5,6 +5,7 @@ import { relativeDay, timeOfDay } from "../lib/datetime";
 import type { Entry } from "../lib/storage";
 import { useStore } from "../lib/store-context";
 import { Tag } from "../components/Tag";
+import { Collapse } from "../components/Collapse";
 import { ColorEdge } from "../components/ColorEdge";
 import { EmotionChip } from "../components/EmotionChip";
 import { UndoBar } from "../components/UndoBar";
@@ -14,6 +15,19 @@ export function HistoryScreen() {
   const { store, update } = useStore();
   const navigate = useNavigate();
   const [deleted, setDeleted] = useState<Entry[]>([]);
+
+  // Cards closing up on their way out, and ones just brought back.
+  const [leaving, setLeaving] = useState<string[]>([]);
+  const [restored, setRestored] = useState<string[]>([]);
+
+  const remove = (entry: Entry) => {
+    setLeaving((current) => [...current, entry.id]);
+    window.setTimeout(() => {
+      update((current) => deleteEntry(current, entry.id));
+      setDeleted((current) => [...current, entry]);
+      setLeaving((current) => current.filter((id) => id !== entry.id));
+    }, 300);
+  };
 
   // Each further delete restarts the clock and joins the same undo.
   useEffect(() => {
@@ -27,6 +41,7 @@ export function HistoryScreen() {
       count={deleted.length}
       onUndo={() => {
         update((current) => restoreEntries(current, deleted));
+        setRestored(deleted.map((entry) => entry.id));
         setDeleted([]);
       }}
     />
@@ -54,7 +69,8 @@ export function HistoryScreen() {
       <div className="mx-auto max-w-2xl px-4 pt-5 pb-20">
         <h1 className="text-[28px] leading-tight font-bold tracking-tight">History</h1>
         {days.map((group) => (
-          <section key={group.isoDay} className="mt-6">
+          <Collapse key={group.isoDay} open={!group.entries.every((entry) => leaving.includes(entry.id))}>
+          <section className="pt-6">
             <h2 className="mb-2 flex items-baseline gap-2 text-sm font-semibold text-[var(--color-ink-soft)]">
               {relativeDay(new Date(group.entries[0]!.at))}
               {group.entries.length > 1 && (
@@ -70,9 +86,9 @@ export function HistoryScreen() {
             </h2>
 
             {group.entries.map((entry) => (
+              <Collapse key={entry.id} open={!leaving.includes(entry.id)}>
               <article
-                key={entry.id}
-                className="relative mb-2 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] pt-3.5 pr-3.5 pb-1.5 pl-5"
+                className={`${restored.includes(entry.id) ? "animate-rise" : ""} relative mb-2 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] pt-3.5 pr-3.5 pb-1.5 pl-5`}
               >
                 <ColorEdge ids={entry.emotionIds} />
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -102,10 +118,7 @@ export function HistoryScreen() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        update((current) => deleteEntry(current, entry.id));
-                        setDeleted((current) => [...current, entry]);
-                      }}
+                      onClick={() => remove(entry)}
                       aria-label="Delete this check-in"
                       className="min-h-11 rounded-lg px-2.5 text-[var(--color-ink-faint)]"
                     >
@@ -115,8 +128,10 @@ export function HistoryScreen() {
                 </div>
 
               </article>
+              </Collapse>
             ))}
           </section>
+          </Collapse>
         ))}
       </div>
     </div>

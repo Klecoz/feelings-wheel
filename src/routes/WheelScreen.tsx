@@ -74,27 +74,35 @@ function WheelScreen() {
   const tags = useMemo(() => knownTags(store.entries), [store.entries]);
 
   const save = (at: Date, chosenTags: string[], note: string) => {
-    const count = selectedIds.length;
     if (editing) {
       const id = editing.id;
-      const words = [...selectedIds];
       update((current) =>
         updateEntry(current, id, {
           at: at.toISOString(),
           tags: chosenTags,
           note: note.trim() || undefined,
-          emotionIds: words,
+          emotionIds: selectedIds,
         }),
       );
-      navigate("/history");
       return;
     }
     update((current) =>
       addEntry(current, createEntry({ emotionIds: selectedIds, tags: chosenTags, note, at })),
     );
+    // Straight away, so a reload cannot offer the same words for saving twice.
+    saveDraft([]);
+  };
+
+  const closeSheet = (didSave: boolean) => {
     setSaving(false);
+    if (!didSave) return;
+    if (editing) {
+      navigate("/history");
+      return;
+    }
+    const count = selectedIds.length;
     setSelectedIds([]);
-    setSaved(`Saved ${count} ${count === 1 ? "feeling" : "feelings"}.`);
+    setSaved(`Saved ${count} ${count === 1 ? "feeling" : "feelings"}`);
     window.setTimeout(() => setSaved(null), 2600);
   };
 
@@ -178,7 +186,7 @@ function WheelScreen() {
       {saved && (
         <p
           role="status"
-          className="fixed inset-x-0 bottom-24 z-20 mx-auto flex w-fit animate-rise items-center gap-2 rounded-full bg-[var(--color-ink)] py-2.5 pr-5 pl-3.5 text-sm font-semibold text-[var(--color-surface)] shadow-lg"
+          className="passing fixed inset-x-0 bottom-24 z-20 mx-auto flex w-fit items-center gap-2 rounded-full bg-[var(--color-ink)] py-2.5 pr-5 pl-3.5 text-sm font-semibold text-[var(--color-surface)] shadow-lg"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="m5 12.5 4.5 4.5L19 7.5" />
@@ -195,7 +203,7 @@ function WheelScreen() {
           initialTags={editing ? editing.tags : []}
           initialNote={editing?.note ?? ""}
           knownTags={tags}
-          onCancel={() => setSaving(false)}
+          onClosed={closeSheet}
           onSave={save}
         />
       )}

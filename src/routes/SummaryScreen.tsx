@@ -38,14 +38,26 @@ function StepButton({
 }
 
 /** A horizontal bar, sized against the largest count in its group. */
-function Bar({ label, count, max, color }: { label: string; count: number; max: number; color: string }) {
+function Bar({
+  label,
+  count,
+  max,
+  color,
+  delay,
+}: {
+  label: string;
+  count: number;
+  max: number;
+  color: string;
+  delay: number;
+}) {
   return (
     <li className="flex items-center gap-3 py-1">
       <span className="w-24 shrink-0 truncate text-sm">{label}</span>
       <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-line)]/60">
         <span
-          className="block h-full rounded-full"
-          style={{ width: `${Math.max(4, (count / max) * 100)}%`, background: color }}
+          className="block h-full origin-left animate-grow rounded-full"
+          style={{ width: `${Math.max(4, (count / max) * 100)}%`, background: color, animationDelay: `${delay}ms` }}
         />
       </span>
       <span className="w-6 shrink-0 text-right text-sm tabular-nums text-[var(--color-ink-faint)]">
@@ -82,12 +94,13 @@ function Tallies({ items, color }: { items: Tally[]; color: (id: string) => stri
 
   return (
     <ul>
-      {items.map((tally) => (
+      {items.map((tally, i) => (
         <Bar
           key={tally.id}
           label={tally.label}
           count={tally.count}
           max={max}
+          delay={80 + i * 45}
           color={color(tally.id)}
         />
       ))}
@@ -156,7 +169,8 @@ export function SummaryScreen() {
               : "Nothing logged in this stretch yet. Anything you save on the wheel from here on will gather in this page, ready for next time."}
           </p>
         ) : (
-          <>
+          // Keyed so that stepping to another stretch plays its bars again.
+          <div key={window.fromDate ?? "start"} className="animate-fade">
             <section className="mt-7">
               <h2 className="mb-2 text-sm font-semibold">
                 Which feelings, broadly
@@ -232,7 +246,7 @@ export function SummaryScreen() {
               </ul>
             </section>
             <CopySummary text={summaryText(window, now)} />
-          </>
+          </div>
         )}
 
         <MarkSession />

@@ -19,7 +19,7 @@ export function InfoStrip({
 
   if (!node) {
     return (
-      <div className="flex min-h-22 items-center px-5 py-4 text-[15px] text-[var(--color-ink-soft)] lg:px-6 lg:text-lg">
+      <div className="flex min-h-22 [@media(min-height:640px)]:min-h-27 items-center px-5 py-4 text-[15px] text-[var(--color-ink-soft)] lg:px-6 lg:text-lg">
         Touch any word to see what it means.
       </div>
     );
@@ -28,7 +28,7 @@ export function InfoStrip({
   const trail = pathLabels(node.id).slice(1).reverse();
 
   return (
-    <div className="flex min-h-22 items-center gap-3 px-5 py-3.5 lg:flex-col lg:items-stretch lg:px-6 lg:py-6">
+    <div className="flex min-h-22 [@media(min-height:640px)]:min-h-27 items-center gap-3 px-5 py-3.5 lg:flex-col lg:items-stretch lg:px-6 lg:py-6">
       <div key={node.id} className="min-w-0 flex-1 animate-rise">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <h2 className="text-[22px] leading-tight font-bold tracking-tight lg:text-3xl">{node.label}</h2>

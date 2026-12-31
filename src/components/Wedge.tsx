@@ -44,10 +44,11 @@ function WedgeImpl({
       : strong.on;
   return (
     <g
+      className="wedge"
       style={{
         transform: selected && !isCore ? "scale(1.025)" : undefined,
         transformOrigin: "200px 200px",
-        transition: "transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        transition: "transform 260ms var(--ease-settle), scale 160ms var(--ease-settle)",
       }}
     >
       <path

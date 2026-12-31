@@ -16,7 +16,12 @@
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui,
     sans-serif;
-  --animate-rise: rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-rise: rise 280ms var(--ease-settle);
+  --animate-fade: fade 220ms ease-out;
+  --animate-bloom: bloom 420ms var(--ease-settle);
+  --animate-grow: grow 520ms var(--ease-settle) backwards;
+  --animate-sheet: sheet 340ms var(--ease-settle);
 }
 
 :root {
@@ -63,6 +68,60 @@
   --disgusted-3: #372a43;
   --sad-2: #274a75;
   --sad-3: #1f3148;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* In, stay, and out again just before it is removed. The length is set inline,
+   slightly longer than the element lives. */
+.passing {
+  animation: passing 2.7s linear;
+}
+
+@keyframes passing {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+    animation-timing-function: var(--ease-settle);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A wedge gives a little under the finger. */
+.wedge:active {
+  scale: 0.975;
 }
 
 @keyframes rise {
@@ -122,6 +181,7 @@ button,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

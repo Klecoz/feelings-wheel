@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Collapse } from "./Collapse";
 import { EMOTION_BY_ID } from "../data/emotions";
 import { paletteFor } from "../data/colors";
 import { pathLabels } from "../lib/tree";
@@ -12,12 +14,15 @@ export interface SelectionTrayProps {
 }
 
 export function SelectionTray({ selectedIds, saveLabel, onRemove, onClear, onSave }: SelectionTrayProps) {
-  if (selectedIds.length === 0) return null;
+  // Keeps the last words on show while the tray closes.
+  const [shown, setShown] = useState(selectedIds);
+  if (selectedIds.length > 0 && shown !== selectedIds) setShown(selectedIds);
 
   return (
+    <Collapse open={selectedIds.length > 0} onClosed={() => setShown([])}>
     <div className="border-t border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3 lg:px-6 lg:py-5">
       <div className="mb-3 flex flex-wrap gap-2">
-        {selectedIds.map((id) => {
+        {shown.map((id) => {
           const node = EMOTION_BY_ID.get(id);
           if (!node) return null;
           const trail = pathLabels(id).slice(1).reverse().join(" › ");
@@ -27,7 +32,7 @@ export function SelectionTray({ selectedIds, saveLabel, onRemove, onClear, onSav
               type="button"
               onClick={() => onRemove(id)}
               aria-label={`Remove ${node.label}`}
-              className="flex items-center gap-1.5 rounded-full py-1.5 pr-2 pl-3 text-sm font-medium"
+              className="flex animate-rise items-center gap-1.5 rounded-full py-1.5 pr-2 pl-3 text-sm font-medium"
               style={{
                 background: paletteFor(node.coreId).tertiary,
                 color: "var(--color-ink)",
@@ -57,10 +62,10 @@ export function SelectionTray({ selectedIds, saveLabel, onRemove, onClear, onSav
           onClick={onSave}
           className="min-h-11 flex-1 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-accent)]"
         >
-          {saveLabel ??
-            `Save ${selectedIds.length === 1 ? "this feeling" : `these ${selectedIds.length}`}`}
+          {saveLabel ?? `Save ${shown.length === 1 ? "this feeling" : `these ${shown.length}`}`}
         </button>
       </div>
     </div>
+    </Collapse>
   );
 }
