@@ -29,7 +29,7 @@ export interface WedgeLayout {
 export type Layout = Map<string, WedgeLayout>;
 
 /** Radii as a fraction of the wheel's outer radius. */
-const HUB = 0.2;
+const HUB = 0.17;
 const RIM = 1;
 
 const OVERVIEW_RINGS = {
@@ -37,8 +37,11 @@ const OVERVIEW_RINGS = {
   secondary: [0.52, RIM],
 } as const;
 
-/** The open core's own band: just deep enough for its name along the arc. */
-const FOCUS_CORE_RIM = 0.31;
+/**
+ * The open core is only a thin collar of color: its name is in the hub, and the
+ * depth saved goes to making its words larger.
+ */
+const FOCUS_CORE_RIM = 0.205;
 
 /** How much of the circle the focused core claims. */
 const FOCUS_SPAN = (280 / 360) * TAU;

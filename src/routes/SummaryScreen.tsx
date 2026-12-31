@@ -8,6 +8,7 @@ import { CopySummary } from "../components/CopySummary";
 import { MarkSession } from "../components/MarkSession";
 import { sortEntries } from "../lib/entries";
 import { Tag } from "../components/Tag";
+import { ColorEdge } from "../components/ColorEdge";
 import { EmotionChip } from "../components/EmotionChip";
 
 function StepButton({
@@ -121,7 +122,7 @@ export function SummaryScreen() {
       <div className="mx-auto max-w-2xl px-4 py-5">
         <header>
           <div className="flex items-center gap-2">
-            <h1 className="min-w-0 flex-1 text-xl font-semibold">{title}</h1>
+            <h1 className="min-w-0 flex-1 text-[28px] leading-tight font-bold tracking-tight">{title}</h1>
             {windows.length > 1 && (
               <nav aria-label="Stretches between sessions" className="flex shrink-0 gap-1.5">
                 <StepButton
@@ -171,7 +172,8 @@ export function SummaryScreen() {
                 <h2 className="mb-2 text-sm font-semibold">In your words</h2>
                 <ul className="space-y-2">
                   {notes.map((entry) => (
-                    <li key={entry.id} className="rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
+                    <li key={entry.id} className="relative overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-3.5 pl-5">
+                      <ColorEdge ids={entry.emotionIds} />
                       <p className="mb-1.5 text-xs text-[var(--color-ink-soft)]">{relativeDay(new Date(entry.at))}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {entry.emotionIds.map((id) => (
@@ -192,7 +194,7 @@ export function SummaryScreen() {
                 </h2>
                 <Tallies
                   items={summary.topWords.filter((t) => t.count > 1).slice(0, 12)}
-                  color={(id) => paletteFor(id.split(".")[0]!).secondary}
+                  color={(id) => paletteFor(id.split(".")[0]!).core}
                 />
               </section>
             )}

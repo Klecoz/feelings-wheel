@@ -87,11 +87,11 @@ describe("word search", () => {
 
 describe("type size with a core open", () => {
   const lines = new Map(EMOTIONS.map((n) => [n.id, labelLines(n.label)]));
-  it.each(CORES.map((c) => c.id))("%s stays above 9.4px on a 390px phone", (core) => {
+  it.each(CORES.map((c) => c.id))("%s stays above 10.9px on a 390px phone", (core) => {
     const styles = labelStylesFor(computeLayout(core), core, 197, lines);
-    for (const node of EMOTIONS.filter((n) => n.coreId === core)) {
+    for (const node of EMOTIONS.filter((n) => n.coreId === core && n.id !== core)) {
       // 382px of width shows a 400-unit drawing.
-      expect((styles.get(node.id)!.fontSize * 382) / 400, node.label).toBeGreaterThan(9.4);
+      expect((styles.get(node.id)!.fontSize * 382) / 400, node.label).toBeGreaterThan(10.9);
     }
   });
 });

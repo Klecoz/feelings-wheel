@@ -1,19 +1,75 @@
 @import "tailwindcss";
 
-/* Light only, by choice. The palette is warm and low-contrast on purpose:
-   this gets opened in vulnerable moments and should not glare. */
+/* Neutral surfaces, so the only color on screen is the feelings themselves.
+   Buttons are ink; the wheel screen re-tints them to the open feeling. */
 @theme {
-  --color-ground: #f7f3ee;
-  --color-surface: #fffdfa;
-  --color-ink: #2b2724;
-  --color-ink-soft: #6b625b;
-  --color-ink-faint: #776d65;
-  --color-line: #e4dcd2;
-  --color-accent: #6b5b95;
-  --color-accent-soft: #efeaf5;
+  --color-ground: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-ink: #1d1d1f;
+  --color-ink-soft: #56565b;
+  --color-ink-faint: #6b6b70;
+  --color-line: #e2e2e6;
+  --color-accent: #1d1d1f;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #ececef;
+  --color-danger: #b92f28;
 
-  --font-sans: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system,
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui,
     sans-serif;
+  --animate-rise: rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root {
+  color-scheme: light;
+  --happy-2: #f8d37a;
+  --happy-3: #fce7ac;
+  --surprised-2: #7ccbc3;
+  --surprised-3: #c0e8e3;
+  --bad-2: #a3cf94;
+  --bad-3: #d2eac8;
+  --fearful-2: #f2a86b;
+  --fearful-3: #fbd6b9;
+  --angry-2: #ee9a94;
+  --angry-3: #f9d0cc;
+  --disgusted-2: #c4a2dc;
+  --disgusted-3: #e2d1f0;
+  --sad-2: #8db8e8;
+  --sad-3: #cbe0f7;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ground: #111214;
+  --color-surface: #1b1c1f;
+  --color-ink: #f2f2f3;
+  --color-ink-soft: #b9babf;
+  --color-ink-faint: #9a9ba1;
+  --color-line: #303237;
+  --color-accent: #f2f2f3;
+  --color-on-accent: #111214;
+  --color-accent-soft: #2b2d31;
+  --color-danger: #ff8f86;
+  --happy-2: #7d6126;
+  --happy-3: #4a3c1e;
+  --surprised-2: #175651;
+  --surprised-3: #173734;
+  --bad-2: #345a2d;
+  --bad-3: #263a23;
+  --fearful-2: #7c4218;
+  --fearful-3: #492d1a;
+  --angry-2: #7d3232;
+  --angry-3: #4a2526;
+  --disgusted-2: #563b6c;
+  --disgusted-3: #372a43;
+  --sad-2: #274a75;
+  --sad-3: #1f3148;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 html,

@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { EmotionNode } from "../data/emotions";
-import { fillFor, textFor } from "../data/colors";
+import { fillFor, paletteFor, textFor } from "../data/colors";
 
 /**
  * One wedge. Geometry is deliberately NOT a React prop — the wheel writes `d`,
@@ -13,7 +13,6 @@ export interface WedgeProps {
   node: EmotionNode;
   lines: string[];
   selected: boolean;
-  dimmed: boolean;
   onPick: (id: string) => void;
   registerPath: (id: string, el: SVGPathElement | null) => void;
   registerLabel: (id: string, el: SVGGElement | null) => void;
@@ -24,24 +23,40 @@ function WedgeImpl({
   node,
   lines,
   selected,
-  dimmed,
   onPick,
   registerPath,
   registerLabel,
   registerText,
 }: WedgeProps) {
-  const fill = fillFor(node.coreId, node.ring);
+  // A picked word takes its feeling's full color. A picked core already has it,
+  // so it turns to ink instead.
+  const isCore = node.ring === "core";
+  const strong = paletteFor(node.coreId);
+  const fill = !selected
+    ? fillFor(node.coreId, node.ring)
+    : isCore
+      ? "var(--color-ink)"
+      : strong.core;
+  const text = !selected
+    ? textFor(node.ring, node.coreId)
+    : isCore
+      ? "var(--color-surface)"
+      : strong.on;
   return (
-    <g>
+    <g
+      style={{
+        transform: selected && !isCore ? "scale(1.025)" : undefined,
+        transformOrigin: "200px 200px",
+        transition: "transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+      }}
+    >
       <path
         ref={(el) => registerPath(node.id, el)}
         data-emotion={node.id}
         fill={fill}
-        stroke={selected ? "#2b2724" : "#fffdfa"}
-        strokeWidth={selected ? 2.5 : 0.8}
+        stroke={fill}
         strokeLinejoin="round"
-        opacity={dimmed ? 0.55 : 1}
-        style={{ cursor: "pointer", transition: "opacity 160ms ease" }}
+        style={{ cursor: "pointer", transition: "fill 160ms ease, stroke 160ms ease" }}
         onClick={() => onPick(node.id)}
       >
         <title>{`${node.label} — ${node.gloss}`}</title>
@@ -55,8 +70,8 @@ function WedgeImpl({
           ref={(el) => registerText(node.id, el)}
           textAnchor="middle"
           dominantBaseline="central"
-          fill={textFor(node.ring)}
-          fontWeight={node.ring === "core" ? 700 : 500}
+          fill={text}
+          fontWeight={isCore ? 700 : selected ? 600 : 500}
         >
           {lines.map((line, i) => (
             <tspan key={line + i} x={0} dy={i === 0 ? `${-0.55 * (lines.length - 1)}em` : "1.1em"}>

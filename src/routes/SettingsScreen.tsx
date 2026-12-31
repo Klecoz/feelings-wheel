@@ -3,6 +3,7 @@ import { longDate } from "../lib/datetime";
 import { startOfLocalDay, unmarkSession } from "../lib/sessions";
 import { ImportError, exportJson, importJson, suggestedFilename } from "../lib/transfer";
 import { useStore } from "../lib/store-context";
+import { ThemeChoice } from "../components/ThemeChoice";
 import { OverviewChoice } from "../components/OverviewChoice";
 import { storageDurability, type Durability } from "../lib/persistence";
 
@@ -63,9 +64,14 @@ export function SettingsScreen() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-2xl px-4 py-5">
-        <h1 className="text-xl font-semibold">Settings</h1>
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight">Settings</h1>
 
         <section className="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
+          <h2 className="font-semibold">Appearance</h2>
+          <ThemeChoice />
+        </section>
+
+        <section className="mt-5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
           <h2 className="font-semibold">When you open the wheel</h2>
           <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-ink-soft)]">
             What the wheel shows before you tap anything. Opening a feeling looks
@@ -102,7 +108,7 @@ export function SettingsScreen() {
             <button
               type="button"
               onClick={download}
-              className="min-h-11 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-white"
+              className="min-h-11 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-accent)]"
             >
               Export to a file
             </button>
@@ -132,7 +138,7 @@ export function SettingsScreen() {
           </p>
 
           {message && <p className="mt-3 text-sm text-[var(--color-accent)]">{message}</p>}
-          {problem && <p className="mt-3 text-sm font-medium text-[#a94a40]">{problem}</p>}
+          {problem && <p className="mt-3 text-sm font-medium text-[var(--color-danger)]">{problem}</p>}
         </section>
 
         <section className="mt-5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">

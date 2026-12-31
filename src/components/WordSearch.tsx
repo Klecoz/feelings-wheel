@@ -28,7 +28,7 @@ export function WordSearch({ onChoose }: { onChoose: (node: EmotionNode) => void
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Find a word"
-        className="absolute top-2 right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-soft)]"
+        className="absolute top-3.5 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-soft)]"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <circle cx="11" cy="11" r="6.5" />

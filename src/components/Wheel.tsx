@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { EMOTIONS } from "../data/emotions";
-import { arcPath, midAngle, polar } from "../lib/geometry";
+import { midAngle, polar, roundedWedge } from "../lib/geometry";
 import {
   computeLayout,
   lerpLayout,
   scaleWedge,
+  WHEEL_HUB_RADIUS,
   type Layout,
   type OverviewMode,
 } from "../lib/layout";
 import { labelStylesFor, labelLines, labelRotation, type LabelStyle } from "../lib/labels";
-import { isRelated } from "../lib/tree";
 import { Wedge } from "./Wedge";
 
 const SIZE = 400;
 const CENTRE = SIZE / 2;
 const RADIUS = 197;
-const DURATION = 380;
+const DURATION = 460;
 
 export interface WheelProps {
   focusedCoreId: string | null;
@@ -26,8 +26,8 @@ export interface WheelProps {
   onPick: (id: string) => void;
 }
 
-const easeInOutCubic = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// Quick to start, long to settle.
+const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 
 const prefersReducedMotion = () =>
   typeof matchMedia === "function" &&
@@ -58,7 +58,9 @@ export function Wheel({
     for (const [id, wedge] of layout) {
       const path = paths.current.get(id);
       if (path) {
-        path.setAttribute("d", arcPath(CENTRE, CENTRE, scaleWedge(wedge, RADIUS)));
+        const shape = roundedWedge(CENTRE, CENTRE, scaleWedge(wedge, RADIUS));
+        path.setAttribute("d", shape.d);
+        path.setAttribute("stroke-width", String(shape.stroke));
         // Collapsed wedges must not swallow taps meant for what is beneath.
         path.style.pointerEvents = wedge.opacity < 0.05 ? "none" : "auto";
       }
@@ -71,12 +73,13 @@ export function Wheel({
           ((wedge.innerRadius + wedge.outerRadius) / 2) * RADIUS,
           angle,
         );
-        const orientation = styles.current.get(id)?.orientation ?? "radial";
+        const style = styles.current.get(id);
+        const orientation = style?.orientation ?? "radial";
         label.setAttribute(
           "transform",
           `translate(${at.x.toFixed(2)} ${at.y.toFixed(2)}) rotate(${labelRotation(angle, orientation).toFixed(2)})`,
         );
-        label.setAttribute("opacity", wedge.opacity.toFixed(3));
+        label.setAttribute("opacity", style?.hidden ? "0" : wedge.opacity.toFixed(3));
       }
     }
   }, []);
@@ -114,7 +117,7 @@ export function Wheel({
 
     const step = (now: number) => {
       const t = Math.min(1, (now - started) / DURATION);
-      const blended = lerpLayout(from, to, easeInOutCubic(t));
+      const blended = lerpLayout(from, to, easeOutQuart(t));
       current.current = blended;
       paint(blended);
       frame.current = t < 1 ? requestAnimationFrame(step) : null;
@@ -165,34 +168,22 @@ export function Wheel({
     [focusedCoreId, onFocus, onPick],
   );
 
-  // SVG paints in order, so a chosen wedge goes last or its neighbours cover
-  // half of its outline.
-  const ordered = [
-    ...EMOTIONS.filter((node) => !selectedIds.includes(node.id)),
-    ...EMOTIONS.filter((node) => selectedIds.includes(node.id)),
-  ];
+  const focused = EMOTIONS.find((node) => node.id === focusedCoreId);
 
   return (
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
-      className="block h-full max-h-full w-full touch-manipulation select-none"
+      className="block h-full max-h-full overflow-visible w-full touch-manipulation select-none"
       preserveAspectRatio="xMidYMid meet"
       role="group"
       aria-label="Feelings wheel"
     >
-      {ordered.map((node) => (
+      {EMOTIONS.map((node) => (
         <Wedge
           key={node.id}
           node={node}
           lines={lines.get(node.id)!}
           selected={selectedIds.includes(node.id)}
-          dimmed={
-            // Cores stay solid: they are how you move around, and their white
-            // labels are unreadable on a faded colour.
-            node.ring !== "core" &&
-            selectedIds.length > 0 &&
-            !selectedIds.some((selectedId) => isRelated(selectedId, node.id))
-          }
           onPick={handlePick}
           registerPath={registerPath}
           registerLabel={registerLabel}
@@ -203,30 +194,42 @@ export function Wheel({
       <circle
         cx={CENTRE}
         cy={CENTRE}
-        r={RADIUS * 0.2 - 3}
+        r={RADIUS * WHEEL_HUB_RADIUS - 2}
         fill="var(--color-surface)"
-        stroke="var(--color-line)"
-        strokeWidth={1}
-        style={{ cursor: focusedCoreId ? "pointer" : "default" }}
-        onClick={() => focusedCoreId && onFocus(null)}
+        role={focused ? "button" : undefined}
+        aria-label={focused ? `Close ${focused.label}` : undefined}
+        style={{ cursor: focused ? "pointer" : "default" }}
+        onClick={() => focused && onFocus(null)}
       />
-      <text
-        x={CENTRE}
-        y={CENTRE}
+      <g
         textAnchor="middle"
         dominantBaseline="central"
-        fontSize={focusedCoreId ? 13 : 11}
-        fill="var(--color-ink-soft)"
-        fontWeight={600}
+        fill="var(--color-ink)"
         style={{ pointerEvents: "none" }}
       >
-        {focusedCoreId ? "← Back" : "Tap a"}
-        {!focusedCoreId && (
-          <tspan x={CENTRE} dy="1.2em">
-            feeling
-          </tspan>
+        {focused ? (
+          <>
+            <path
+              d={`M ${CENTRE + 3} ${CENTRE - 17} l -6 6 l 6 6`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <text x={CENTRE} y={CENTRE + 7} fontSize={11.5} fontWeight={700}>
+              {focused.label}
+            </text>
+          </>
+        ) : (
+          <text x={CENTRE} y={CENTRE - 6} fontSize={10.5} fontWeight={600}>
+            Tap a
+            <tspan x={CENTRE} dy="1.2em">
+              feeling
+            </tspan>
+          </text>
         )}
-      </text>
+      </g>
     </svg>
   );
 }

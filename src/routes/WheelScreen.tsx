@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { paletteFor } from "../data/colors";
 import { CORE_IDS } from "../data/emotions";
 import { Wheel } from "../components/Wheel";
 import { WordSearch } from "../components/WordSearch";
@@ -97,37 +98,55 @@ function WheelScreen() {
     window.setTimeout(() => setSaved(null), 2600);
   };
 
+  // Everything on this screen takes on a little of the open feeling's color.
+  const tint = focusedCoreId ? paletteFor(focusedCoreId) : null;
+  const tinted = tint
+    ? ({
+        backgroundColor: `color-mix(in srgb, ${tint.core} 5%, var(--color-ground))`,
+        "--color-accent": tint.core,
+        "--color-on-accent": tint.on,
+      } as CSSProperties)
+    : undefined;
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+    <div
+      className="flex min-h-0 flex-1 flex-col bg-[var(--color-ground)] transition-colors duration-500 lg:flex-row"
+      style={tinted}
+    >
       {/* The SVG has a square viewBox and the default xMidYMid meet, so it
           sizes itself to the smaller of this box's two dimensions. Forcing a
           square wrapper instead made the wheel take its size from the taller
           axis and overflow the width of a phone. */}
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <WordSearch
+          onChoose={(node) => {
+            onFocus(node.coreId);
+            setTouched(node.id);
+            setSelectedIds((current) =>
+              current.includes(node.id) ? current : toggleSelection(current, node.id),
+            );
+          }}
+        />
         {editing && (
           <div className="flex items-center gap-3 border-b border-[var(--color-line)] bg-[var(--color-accent-soft)] px-4 py-2 text-sm">
-            <span className="flex-1 text-[var(--color-accent)]">
+            <span className="flex-1">
               Editing your check-in from {relativeDay(new Date(editing.at)).toLowerCase()}
             </span>
             <button
               type="button"
               onClick={() => navigate("/history")}
-              className="min-h-9 rounded-lg border border-[var(--color-accent)] px-3 text-xs font-medium text-[var(--color-accent)]"
+              className="min-h-9 rounded-lg border border-[var(--color-ink-faint)] px-3 text-xs font-medium"
             >
               Cancel
             </button>
           </div>
         )}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center p-1 sm:p-4">
-          <WordSearch
-            onChoose={(node) => {
-              onFocus(node.coreId);
-              setTouched(node.id);
-              setSelectedIds((current) =>
-                current.includes(node.id) ? current : toggleSelection(current, node.id),
-              );
-            }}
-          />
+        {!editing && (
+          <h1 className="hidden px-5 pt-5 pr-20 text-[28px] leading-tight font-bold tracking-tight [@media(min-height:640px)]:block lg:px-8 lg:pt-7">
+            What are you feeling?
+          </h1>
+        )}
+        <div className="flex min-h-0 flex-1 items-center justify-center p-1 sm:p-4">
           <Wheel
             focusedCoreId={focusedCoreId}
             overviewMode={store.overview}
@@ -139,7 +158,14 @@ function WheelScreen() {
       </div>
 
       <div className="flex shrink-0 flex-col border-t border-[var(--color-line)] bg-[var(--color-surface)] lg:w-84 lg:border-t-0 lg:border-l">
-        <InfoStrip id={touched} />
+        <InfoStrip
+          id={touched}
+          onPickCore={
+            focusedCoreId && touched === focusedCoreId && !selectedIds.includes(focusedCoreId)
+              ? () => onPick(focusedCoreId)
+              : undefined
+          }
+        />
         <SelectionTray
           selectedIds={selectedIds}
           saveLabel={editing ? "Save changes" : undefined}
@@ -147,15 +173,19 @@ function WheelScreen() {
           onClear={() => setSelectedIds([])}
           onSave={() => setSaving(true)}
         />
-        {saved && (
-          <p
-            role="status"
-            className="px-4 pb-3 text-sm font-medium text-[var(--color-accent)]"
-          >
-            {saved}
-          </p>
-        )}
       </div>
+
+      {saved && (
+        <p
+          role="status"
+          className="fixed inset-x-0 bottom-24 z-20 mx-auto flex w-fit animate-rise items-center gap-2 rounded-full bg-[var(--color-ink)] py-2.5 pr-5 pl-3.5 text-sm font-semibold text-[var(--color-surface)] shadow-lg"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+          {saved}
+        </p>
+      )}
 
       {saving && (
         <SaveSheet

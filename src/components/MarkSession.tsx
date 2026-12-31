@@ -36,7 +36,7 @@ export function MarkSession() {
           type="button"
           disabled={markedToday}
           onClick={() => mark(today)}
-          className="min-h-11 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-white disabled:bg-[var(--color-accent-soft)] disabled:text-[var(--color-accent)]"
+          className="min-h-11 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-accent)] disabled:bg-[var(--color-accent-soft)] disabled:text-[var(--color-accent)]"
         >
           {markedToday ? "Session marked for today" : "Mark a session today"}
         </button>
@@ -63,7 +63,7 @@ export function MarkSession() {
             type="button"
             disabled={!valid}
             onClick={() => mark(date)}
-            className="min-h-11 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-white disabled:opacity-40"
+            className="min-h-11 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-accent)] disabled:opacity-40"
           >
             Mark
           </button>

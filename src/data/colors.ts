@@ -1,49 +1,49 @@
-/**
- * The classic wheel's colour coding — angry red, sad blue, happy yellow — kept
- * so the wheel stays recognisable to anyone who knows the printed poster, but
- * desaturated. The full-strength poster colours are punishing on a bright phone
- * screen, and this gets opened in bad moments.
- *
- * Three shades per core, darkest at the centre, so the ring you are on is
- * readable from brightness alone rather than only from position.
- */
+import type { Ring } from "./emotions";
 
+/**
+ * The classic wheel's color coding (angry red, sad blue, happy yellow) in three
+ * strengths, strongest at the center. The two outer strengths live in index.css
+ * as --<core>-2 and --<core>-3, because dark mode needs deep versions of them.
+ */
 export interface CorePalette {
   core: string;
+  /** Text that reads on `core`. */
+  on: string;
   secondary: string;
   tertiary: string;
 }
 
-const PALETTE: Record<string, CorePalette> = {
-  happy: { core: "#C08A2E", secondary: "#E0B45E", tertiary: "#F1DCA8" },
-  surprised: { core: "#3F8A87", secondary: "#75B0AE", tertiary: "#BEDCDA" },
-  bad: { core: "#5F8A4C", secondary: "#90B27E", tertiary: "#CBDDC0" },
-  fearful: { core: "#B86C33", secondary: "#DA9A62", tertiary: "#F0D2B0" },
-  angry: { core: "#A94A40", secondary: "#CB7C71", tertiary: "#E9C0B9" },
-  disgusted: { core: "#7A5B8E", secondary: "#A489B4", tertiary: "#D6C8DF" },
-  sad: { core: "#4E6E96", secondary: "#7F9CBD", tertiary: "#C3D3E4" },
+const WHITE = "#ffffff";
+const INK = "#1d1d1f";
+
+const CORE: Record<string, [core: string, on: string]> = {
+  // Yellow dark enough for white text stops looking happy, so its text is dark.
+  happy: ["#F2B632", INK],
+  surprised: ["#0F7F76", WHITE],
+  bad: ["#45803A", WHITE],
+  fearful: ["#BF550C", WHITE],
+  angry: ["#C73A3A", WHITE],
+  disgusted: ["#8250A8", WHITE],
+  sad: ["#2F6DB8", WHITE],
 };
-
-const FALLBACK: CorePalette = {
-  core: "#6b625b",
-  secondary: "#9a9088",
-  tertiary: "#e4dcd2",
-};
-
-export type Ring = "core" | "secondary" | "tertiary";
-
-export function fillFor(coreId: string, ring: Ring): string {
-  return (PALETTE[coreId] ?? FALLBACK)[ring];
-}
-
-/**
- * Label colour. Only the innermost ring is dark enough to need light text; the
- * outer two carry the app's normal ink so the whole wheel reads as one thing.
- */
-export function textFor(ring: Ring): string {
-  return ring === "core" ? "#FFFDFA" : "#2b2724";
-}
 
 export function paletteFor(coreId: string): CorePalette {
-  return PALETTE[coreId] ?? FALLBACK;
+  const known = CORE[coreId];
+  if (!known) {
+    return { core: "#6e6e73", on: WHITE, secondary: "var(--color-line)", tertiary: "var(--color-line)" };
+  }
+  return {
+    core: known[0],
+    on: known[1],
+    secondary: `var(--${coreId}-2)`,
+    tertiary: `var(--${coreId}-3)`,
+  };
+}
+
+export function fillFor(coreId: string, ring: Ring): string {
+  return paletteFor(coreId)[ring];
+}
+
+export function textFor(ring: Ring, coreId = ""): string {
+  return ring === "core" ? paletteFor(coreId).on : "var(--color-ink)";
 }

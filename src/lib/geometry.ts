@@ -70,6 +70,43 @@ export function arcPath(cx: number, cy: number, arc: Arc): string {
   ].join(" ");
 }
 
+const GAP = 2;
+const CORNER = 5;
+
+/**
+ * A wedge with rounded corners and an even gap around it. The shape is pulled in
+ * on every side, then a stroke of the same color, with round joins, grows it back
+ * out: the stroke is what rounds the corners. Slivers get a smaller corner.
+ */
+export function roundedWedge(cx: number, cy: number, arc: Arc): { d: string; stroke: number } {
+  const { startAngle, endAngle, innerRadius, outerRadius } = arc;
+  const sweep = endAngle - startAngle;
+  const room = Math.min(sweep * innerRadius, outerRadius - innerRadius) / 2 - GAP / 2;
+  if (room <= 0.2) return { d: "", stroke: 0 };
+
+  const corner = Math.min(CORNER, room * 0.9);
+  const inset = GAP / 2 + corner;
+  const inner = innerRadius + inset;
+  const outer = outerRadius - inset;
+  const a = inset / inner;
+  const b = inset / outer;
+  const large = (turn: number) => (turn > Math.PI ? 1 : 0);
+  const at = (radius: number, angle: number) => {
+    const p = polar(cx, cy, radius, angle);
+    return `${round(p.x)} ${round(p.y)}`;
+  };
+  return {
+    d: [
+      `M ${at(outer, startAngle + b)}`,
+      `A ${round(outer)} ${round(outer)} 0 ${large(sweep - 2 * b)} 1 ${at(outer, endAngle - b)}`,
+      `L ${at(inner, endAngle - a)}`,
+      `A ${round(inner)} ${round(inner)} 0 ${large(sweep - 2 * a)} 0 ${at(inner, startAngle + a)}`,
+      "Z",
+    ].join(" "),
+    stroke: round(corner * 2),
+  };
+}
+
 const round = (n: number) => Math.round(n * 100) / 100;
 
 export function lerp(a: number, b: number, t: number): number {

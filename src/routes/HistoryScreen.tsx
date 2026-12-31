@@ -5,6 +5,7 @@ import { relativeDay, timeOfDay } from "../lib/datetime";
 import type { Entry } from "../lib/storage";
 import { useStore } from "../lib/store-context";
 import { Tag } from "../components/Tag";
+import { ColorEdge } from "../components/ColorEdge";
 import { EmotionChip } from "../components/EmotionChip";
 import { UndoBar } from "../components/UndoBar";
 import { EmptyState } from "../components/EmptyState";
@@ -51,7 +52,7 @@ export function HistoryScreen() {
     <div className="relative flex min-h-0 flex-1 flex-col">
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-2xl px-4 pt-5 pb-20">
-        <h1 className="text-xl font-semibold">History</h1>
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight">History</h1>
         {days.map((group) => (
           <section key={group.isoDay} className="mt-6">
             <h2 className="mb-2 flex items-baseline gap-2 text-sm font-semibold text-[var(--color-ink-soft)]">
@@ -71,8 +72,9 @@ export function HistoryScreen() {
             {group.entries.map((entry) => (
               <article
                 key={entry.id}
-                className="mb-2 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 pt-3.5 pb-1.5"
+                className="relative mb-2 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] pt-3.5 pr-3.5 pb-1.5 pl-5"
               >
+                <ColorEdge ids={entry.emotionIds} />
                 <div className="flex flex-wrap items-center gap-1.5">
                   {entry.emotionIds.map((id) => (
                     <EmotionChip key={id} id={id} />

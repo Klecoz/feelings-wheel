@@ -7,7 +7,16 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
     />
-    <meta name="theme-color" content="#f7f3ee" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <script>
+      // Before first paint. src/lib/theme.ts owns this afterwards.
+      try {
+        var t = localStorage.getItem("feelings-wheel/theme");
+        if (t !== "light" && t !== "dark")
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Feelings" />

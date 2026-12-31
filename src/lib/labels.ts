@@ -18,9 +18,9 @@ import type { Layout, WedgeLayout } from "./layout";
 
 const CHAR_WIDTH_EM = 0.52;
 const LINE_HEIGHT_EM = 1.15;
-const PADDING = 0.84;
+const PADDING = 0.89;
 const MAX_FONT = 16;
-const MAX_CURVED_FONT = 12;
+const MAX_SIDE_FONT = 12;
 /** Only a floor for wedges that are hidden and therefore have no room at all. */
 const FALLBACK_FONT = 8;
 
@@ -109,6 +109,8 @@ function groupKey(node: EmotionNode, focusedCoreId: string | null): string {
 export interface LabelStyle {
   fontSize: number;
   orientation: Orientation;
+  /** The open core is named in the hub instead. */
+  hidden: boolean;
 }
 
 export function labelStylesFor(
@@ -140,11 +142,9 @@ export function labelStylesFor(
     const size = smallest.get(key);
     const orientation = size && size.tangential > size.radial ? "tangential" : "radial";
     const fitted = size?.[orientation] ?? FALLBACK_FONT;
-    // The open core's name is a straight word on a tight curve, so its corners
-    // leave the band before its height does. The other cores match it, so the
-    // open one never looks like the lesser heading.
-    const fontSize = focusedCoreId && node.ring === "core" ? Math.min(fitted, MAX_CURVED_FONT) : fitted;
-    styles.set(node.id, { fontSize, orientation });
+    // Beside an open core the others are only for getting around.
+    const fontSize = focusedCoreId && node.ring === "core" ? Math.min(fitted, MAX_SIDE_FONT) : fitted;
+    styles.set(node.id, { fontSize, orientation, hidden: key === "core:focused" });
   }
   return styles;
 }

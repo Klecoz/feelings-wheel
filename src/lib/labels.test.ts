@@ -68,10 +68,9 @@ describe("uniform type per group", () => {
     expect(new Set(sizes).size).toBe(1);
   });
 
-  it("keeps the focused core large rather than matching the collar", () => {
+  it("leaves naming the open core to the hub", () => {
     const styles = labelStylesFor(computeLayout("sad"), "sad", 188, LINES);
-    expect(styles.get("sad")!.fontSize).toBeGreaterThanOrEqual(styles.get("happy")!.fontSize);
-    expect(styles.get("sad")!.fontSize).toBeGreaterThan(styles.get("sad.lonely")!.fontSize);
+    expect([...styles].filter(([, style]) => style.hidden).map(([id]) => id)).toEqual(["sad"]);
   });
 
   it("never lets a label overflow the wedge it sits in", () => {
@@ -84,14 +83,14 @@ describe("uniform type per group", () => {
         const styles = labelStylesFor(layout, focus, radius, LINES);
         for (const node of EMOTIONS) {
           const wedge = layout.get(node.id)!;
-          if (wedge.opacity <= 0.01) continue;
+          if (wedge.opacity <= 0.01 || node.id === focus) continue;
           const { fontSize, orientation } = styles.get(node.id)!;
           const lines = LINES.get(node.id)!;
           const depth = (wedge.outerRadius - wedge.innerRadius) * radius;
           const mid = ((wedge.innerRadius + wedge.outerRadius) / 2) * radius;
           const arc = Math.abs(wedge.endAngle - wedge.startAngle) * mid;
-          const along = (orientation === "radial" ? depth : arc) * 0.84;
-          const across = (orientation === "radial" ? arc : depth) * 0.84;
+          const along = (orientation === "radial" ? depth : arc) * 0.89;
+          const across = (orientation === "radial" ? arc : depth) * 0.89;
           const longest = Math.max(...lines.map((l) => l.length));
 
           expect(
@@ -116,7 +115,7 @@ describe("uniform type per group", () => {
         const layout = computeLayout(focus, mode);
         const styles = labelStylesFor(layout, focus, 170, LINES);
         for (const node of EMOTIONS) {
-          if ((layout.get(node.id)?.opacity ?? 0) <= 0.01) continue;
+          if ((layout.get(node.id)?.opacity ?? 0) <= 0.01 || node.id === focus) continue;
           expect(
             styles.get(node.id)!.fontSize,
             `${node.label} is too small to read at focus=${focus}, mode=${mode}`,

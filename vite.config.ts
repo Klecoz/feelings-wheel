@@ -19,8 +19,8 @@ export default defineConfig({
         short_name: "Feelings",
         description:
           "A feelings wheel for therapy. Everything you log stays on this device.",
-        theme_color: "#f7f3ee",
-        background_color: "#f7f3ee",
+        theme_color: "#f5f5f7",
+        background_color: "#f5f5f7",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",

@@ -58,7 +58,7 @@ export function SaveSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center"
       onClick={(event) => event.target === event.currentTarget && onCancel()}
     >
       <div
@@ -66,7 +66,7 @@ export function SaveSheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[88vh] w-full overflow-y-auto rounded-t-3xl bg-[var(--color-surface)] p-5 sm:max-w-md sm:rounded-3xl"
+        className="max-h-[88vh] w-full animate-rise overflow-y-auto rounded-t-3xl bg-[var(--color-surface)] p-5 sm:max-w-md sm:rounded-3xl"
         style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
       >
         <h2 className="text-lg font-semibold">{title}</h2>
@@ -88,7 +88,7 @@ export function SaveSheet({
           />
         </label>
         {!parsed && (
-          <p className="mt-1 text-xs text-[var(--color-accent)]">
+          <p className="mt-1 text-xs text-[var(--color-danger)]">
             That date is not valid, so it cannot be saved yet.
           </p>
         )}
@@ -167,7 +167,7 @@ export function SaveSheet({
             type="button"
             disabled={!parsed}
             onClick={() => parsed && onSave(parsed, tags, note)}
-            className="min-h-12 flex-1 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-semibold text-white disabled:opacity-40"
+            className="min-h-12 flex-1 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-on-accent)] disabled:opacity-40"
           >
             Save
           </button>

@@ -55,7 +55,7 @@ export function SelectionTray({ selectedIds, saveLabel, onRemove, onClear, onSav
         <button
           type="button"
           onClick={onSave}
-          className="min-h-11 flex-1 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-white"
+          className="min-h-11 flex-1 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-accent)]"
         >
           {saveLabel ??
             `Save ${selectedIds.length === 1 ? "this feeling" : `these ${selectedIds.length}`}`}

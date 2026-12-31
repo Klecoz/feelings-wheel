@@ -51,7 +51,7 @@ yourself.
 ## What it deliberately does not do
 
 No intensity ratings, no body map, no accounts, no sync
-service, no reminders, no dark mode, no analytics. Each was considered and left
+service, no reminders, no analytics. Each was considered and left
 out.
 
 ---
