@@ -7,7 +7,7 @@
   --color-surface: #fffdfa;
   --color-ink: #2b2724;
   --color-ink-soft: #6b625b;
-  --color-ink-faint: #9a9088;
+  --color-ink-faint: #776d65;
   --color-line: #e4dcd2;
   --color-accent: #6b5b95;
   --color-accent-soft: #efeaf5;
@@ -34,6 +34,24 @@ body {
 
 /* Wedges are tapped rapidly and repeatedly. Kill the mobile tap flash and the
    double-tap-to-zoom delay so selection feels immediate. */
+button:not(:disabled),
+a {
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease;
+}
+
+/* The browser's tap flash is off, so give presses their own answer. */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 * {
   -webkit-tap-highlight-color: transparent;
 }

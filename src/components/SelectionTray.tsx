@@ -15,7 +15,7 @@ export function SelectionTray({ selectedIds, saveLabel, onRemove, onClear, onSav
   if (selectedIds.length === 0) return null;
 
   return (
-    <div className="border-t border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3">
+    <div className="border-t border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3 lg:px-6 lg:py-5">
       <div className="mb-3 flex flex-wrap gap-2">
         {selectedIds.map((id) => {
           const node = EMOTION_BY_ID.get(id);

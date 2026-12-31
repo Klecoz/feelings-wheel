@@ -21,9 +21,9 @@ export function CopySummary({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => void copy()}
-        className="min-h-11 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-sm font-medium"
+        className="min-h-11 w-full rounded-xl border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-accent)]"
       >
-        {copied === text ? "Copied" : "Copy as text"}
+        {copied === text ? "Copied" : "Copy this summary as text"}
       </button>
       {failed && (
         <div className="mt-2">

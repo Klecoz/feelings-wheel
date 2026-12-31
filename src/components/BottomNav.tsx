@@ -19,10 +19,10 @@ export function BottomNav() {
   const onOpenCore = useLocation().pathname.startsWith("/c/");
   return (
     <nav
-      className="shrink-0 border-t border-[var(--color-line)] bg-[var(--color-surface)]"
+      className="shrink-0 border-t border-[var(--color-line)] lg:w-24 lg:border-t-0 lg:border-r bg-[var(--color-surface)]"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex w-full max-w-lg">
+      <div className="mx-auto flex w-full max-w-lg lg:flex-col lg:gap-1 lg:p-2">
         {TABS.map((tab) => (
         <NavLink
           key={tab.to}
@@ -30,10 +30,10 @@ export function BottomNav() {
           end={tab.end}
           className={({ isActive }) =>
             [
-              "flex min-h-15 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium",
+              "flex min-h-15 flex-1 flex-col lg:min-h-18 lg:flex-none lg:rounded-xl items-center justify-center gap-1 text-xs font-medium",
               isActive || (tab.to === "/" && onOpenCore)
-                ? "text-[var(--color-accent)]"
-                : "text-[var(--color-ink-soft)]",
+                ? "text-[var(--color-accent)] lg:bg-[var(--color-accent-soft)]"
+                : "text-[var(--color-ink-soft)] lg:hover:bg-[var(--color-ground)]",
             ].join(" ")
           }
         >

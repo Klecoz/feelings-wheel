@@ -41,7 +41,7 @@ yourself.
 - **Prepare for a session.** Mark the date of each session; the summary then
   covers exactly the stretch since the last one — which feelings, which words,
   what was going on.
-- **Share just the summary.** "Copy as text" puts it on your clipboard, so you
+- **Share just the summary.** "Copy this summary as text" puts it on your clipboard, so you
   can paste it somewhere rather than hand over your unlocked phone.
 - **Look back.** Flip through earlier stretches between sessions, and mark a
   session you forgot to mark on the day.

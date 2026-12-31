@@ -15,7 +15,8 @@ export default function App() {
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
         <StorageBanner />
-        <main className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row-reverse">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
           <Routes>
             <Route path="/" element={<WheelRoute />} />
             <Route path="/c/:coreId" element={<WheelRoute />} />
@@ -26,6 +27,7 @@ export default function App() {
           </Routes>
         </main>
         <BottomNav />
+        </div>
       </div>
     </StoreProvider>
   );

@@ -7,14 +7,41 @@ import { summaryText } from "../lib/summary-text";
 import { CopySummary } from "../components/CopySummary";
 import { MarkSession } from "../components/MarkSession";
 import { sortEntries } from "../lib/entries";
+import { Tag } from "../components/Tag";
 import { EmotionChip } from "../components/EmotionChip";
+
+function StepButton({
+  label,
+  path,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  path: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] disabled:opacity-35"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d={path} />
+      </svg>
+    </button>
+  );
+}
 
 /** A horizontal bar, sized against the largest count in its group. */
 function Bar({ label, count, max, color }: { label: string; count: number; max: number; color: string }) {
   return (
     <li className="flex items-center gap-3 py-1">
-      <span className="w-28 shrink-0 truncate text-sm">{label}</span>
-      <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-ground)]">
+      <span className="w-24 shrink-0 truncate text-sm">{label}</span>
+      <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-line)]/60">
         <span
           className="block h-full rounded-full"
           style={{ width: `${Math.max(4, (count / max) * 100)}%`, background: color }}
@@ -93,27 +120,25 @@ export function SummaryScreen() {
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-2xl px-4 py-5">
         <header>
-          {windows.length > 1 && (
-            <nav aria-label="Stretches between sessions" className="mb-3 flex justify-between">
-              <button
-                type="button"
-                disabled={index === windows.length - 1}
-                onClick={() => setBack(index + 1)}
-                className="min-h-11 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-sm font-medium disabled:opacity-35"
-              >
-                ‹ Earlier
-              </button>
-              <button
-                type="button"
-                disabled={index === 0}
-                onClick={() => setBack(index - 1)}
-                className="min-h-11 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-sm font-medium disabled:opacity-35"
-              >
-                Later ›
-              </button>
-            </nav>
-          )}
-          <h1 className="text-xl font-semibold">{title}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="min-w-0 flex-1 text-xl font-semibold">{title}</h1>
+            {windows.length > 1 && (
+              <nav aria-label="Stretches between sessions" className="flex shrink-0 gap-1.5">
+                <StepButton
+                  label="Earlier"
+                  path="m14.5 6-6 6 6 6"
+                  disabled={index === windows.length - 1}
+                  onClick={() => setBack(index + 1)}
+                />
+                <StepButton
+                  label="Later"
+                  path="m9.5 6 6 6-6 6"
+                  disabled={index === 0}
+                  onClick={() => setBack(index - 1)}
+                />
+              </nav>
+            )}
+          </div>
           <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
             {window.from
               ? `${longDate(window.from)} to ${window.to ? longDate(window.to) : "today"}, ${count}.`
@@ -131,9 +156,8 @@ export function SummaryScreen() {
           </p>
         ) : (
           <>
-            <CopySummary text={summaryText(window, now)} />
             <section className="mt-7">
-              <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">
+              <h2 className="mb-2 text-sm font-semibold">
                 Which feelings, broadly
               </h2>
               <Tallies
@@ -142,42 +166,9 @@ export function SummaryScreen() {
               />
             </section>
 
-            {summary.topWords[0]!.count > 1 && (
-              <section className="mt-7">
-                <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">
-                  Words you came back to
-                </h2>
-                <Tallies
-                  items={summary.topWords.filter((t) => t.count > 1).slice(0, 12)}
-                  color={(id) => paletteFor(id.split(".")[0]!).secondary}
-                />
-              </section>
-            )}
-
-            {summary.tags.length > 0 && (
-              <section className="mt-7">
-                <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">
-                  What was going on
-                </h2>
-                <ul className="flex flex-wrap gap-2">
-                  {summary.tags.map((tally) => (
-                    <li
-                      key={tally.id}
-                      className="rounded-full bg-[var(--color-accent-soft)] px-3 py-1.5 text-sm"
-                    >
-                      {tally.label}
-                      <span className="ml-1.5 text-[var(--color-ink-faint)] tabular-nums">
-                        {tally.count}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
             {notes.length > 0 && (
               <section className="mt-7">
-                <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">In your words</h2>
+                <h2 className="mb-2 text-sm font-semibold">In your words</h2>
                 <ul className="space-y-2">
                   {notes.map((entry) => (
                     <li key={entry.id} className="rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
@@ -194,8 +185,35 @@ export function SummaryScreen() {
               </section>
             )}
 
+            {summary.topWords[0]!.count > 1 && (
+              <section className="mt-7">
+                <h2 className="mb-2 text-sm font-semibold">
+                  Words you came back to
+                </h2>
+                <Tallies
+                  items={summary.topWords.filter((t) => t.count > 1).slice(0, 12)}
+                  color={(id) => paletteFor(id.split(".")[0]!).secondary}
+                />
+              </section>
+            )}
+
+            {summary.tags.length > 0 && (
+              <section className="mt-7">
+                <h2 className="mb-2 text-sm font-semibold">
+                  What was going on
+                </h2>
+                <ul className="flex flex-wrap gap-2">
+                  {summary.tags.map((tally) => (
+                    <li key={tally.id}>
+                      <Tag label={tally.label} count={tally.count} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <section className="mt-7 pb-4">
-              <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">
+              <h2 className="mb-2 text-sm font-semibold">
                 Every word you used
               </h2>
               <ul className="flex flex-wrap gap-1.5">
@@ -211,6 +229,7 @@ export function SummaryScreen() {
                 ))}
               </ul>
             </section>
+            <CopySummary text={summaryText(window, now)} />
           </>
         )}
 

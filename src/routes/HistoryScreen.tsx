@@ -4,6 +4,7 @@ import { deleteEntry, groupByDay, restoreEntries } from "../lib/entries";
 import { relativeDay, timeOfDay } from "../lib/datetime";
 import type { Entry } from "../lib/storage";
 import { useStore } from "../lib/store-context";
+import { Tag } from "../components/Tag";
 import { EmotionChip } from "../components/EmotionChip";
 import { UndoBar } from "../components/UndoBar";
 import { EmptyState } from "../components/EmptyState";
@@ -49,14 +50,17 @@ export function HistoryScreen() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-2xl px-4 pt-4 pb-20">
+      <div className="mx-auto max-w-2xl px-4 pt-5 pb-20">
+        <h1 className="text-xl font-semibold">History</h1>
         {days.map((group) => (
-          <section key={group.isoDay}>
-            <h2 className="mt-6 mb-2 flex items-baseline gap-2 text-sm font-semibold text-[var(--color-ink-soft)] first:mt-0">
+          <section key={group.isoDay} className="mt-6">
+            <h2 className="mb-2 flex items-baseline gap-2 text-sm font-semibold text-[var(--color-ink-soft)]">
               {relativeDay(new Date(group.entries[0]!.at))}
-              <span className="font-normal text-[var(--color-ink-faint)]">
-                {group.entries.length} {group.entries.length === 1 ? "check-in" : "check-ins"}
-              </span>
+              {group.entries.length > 1 && (
+                <span className="font-normal text-[var(--color-ink-faint)]">
+                  {group.entries.length} check-ins
+                </span>
+              )}
               {sessionDates.has(group.isoDay) && (
                 <span className="rounded-full bg-[var(--color-accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
                   session
@@ -67,7 +71,7 @@ export function HistoryScreen() {
             {group.entries.map((entry) => (
               <article
                 key={entry.id}
-                className="mb-1.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2.5"
+                className="mb-2 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 pt-3.5 pb-1.5"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   {entry.emotionIds.map((id) => (
@@ -79,16 +83,18 @@ export function HistoryScreen() {
                   <p className="mt-2 text-sm leading-relaxed break-words whitespace-pre-line">{entry.note}</p>
                 )}
 
-                <div className="mt-1.5 flex items-center gap-2 text-xs text-[var(--color-ink-faint)]">
-                  <span className="tabular-nums">{timeOfDay(new Date(entry.at))}</span>
-                  {entry.tags.length > 0 && (
-                    <span className="truncate">· {entry.tags.join(" · ")}</span>
-                  )}
-                  <span className="ml-auto flex shrink-0 items-center gap-1">
+                <div className="mt-1 flex items-center gap-2 text-xs text-[var(--color-ink-faint)]">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 py-1.5">
+                    <span className="mr-1 tabular-nums">{timeOfDay(new Date(entry.at))}</span>
+                    {entry.tags.map((tag) => (
+                      <Tag key={tag} label={tag} />
+                    ))}
+                  </div>
+                  <span className="ml-auto flex shrink-0 items-center gap-1 -mr-2">
                     <button
                       type="button"
                       onClick={() => navigate(`/?edit=${encodeURIComponent(entry.id)}`)}
-                      className="min-h-8 rounded-lg px-2 font-medium text-[var(--color-ink-soft)]"
+                      className="min-h-11 rounded-lg px-2.5 font-medium text-[var(--color-ink-soft)]"
                     >
                       Edit
                     </button>
@@ -99,7 +105,7 @@ export function HistoryScreen() {
                         setDeleted((current) => [...current, entry]);
                       }}
                       aria-label="Delete this check-in"
-                      className="min-h-8 rounded-lg px-2 text-[var(--color-ink-faint)]"
+                      className="min-h-11 rounded-lg px-2.5 text-[var(--color-ink-faint)]"
                     >
                       Delete
                     </button>

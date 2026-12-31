@@ -25,7 +25,7 @@ export function EmotionChip({ id, size = "md" }: { id: string; size?: "sm" | "md
       style={{ background: paletteFor(node.coreId).tertiary }}
     >
       {node.label}
-      {trail && <span className="text-[10px] font-normal opacity-55">{trail}</span>}
+      {trail && <span className="text-[11px] font-normal opacity-75">{trail}</span>}
     </span>
   );
 }

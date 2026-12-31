@@ -18,7 +18,7 @@ export function MarkSession() {
     setMessage(
       store.sessions.includes(day)
         ? `${longDate(startOfLocalDay(day))} was already marked.`
-        : `Marked ${longDate(startOfLocalDay(day))}. What came before it is under Earlier.`,
+        : `Marked ${longDate(startOfLocalDay(day))}. What came before it is one step back, using the arrows above.`,
     );
     update((current) => markSession(current, day));
     setPicking(false);
@@ -26,7 +26,7 @@ export function MarkSession() {
   };
 
   return (
-    <section className="mt-9 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
+    <section className="mt-7 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
       <h2 className="text-sm font-semibold">Had a session?</h2>
       <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
         Marking it starts a fresh stretch. You can still look back at earlier ones.
