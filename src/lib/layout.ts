@@ -1,4 +1,5 @@
 import { CORES, EMOTIONS, type EmotionNode } from "../data/emotions";
+import { fitFontSize, labelLines, type Orientation } from "./labels";
 import { TAU, alignAngle, lerp } from "./geometry";
 
 /**
@@ -36,17 +37,53 @@ const OVERVIEW_RINGS = {
   secondary: [0.52, RIM],
 } as const;
 
-const FOCUS_RINGS = {
-  core: [HUB, 0.4],
-  secondary: [0.4, 0.68],
-  tertiary: [0.68, RIM],
-} as const;
+/** The open core's own band: just deep enough for its name along the arc. */
+const FOCUS_CORE_RIM = 0.31;
 
 /** How much of the circle the focused core claims. */
 const FOCUS_SPAN = (280 / 360) * TAU;
 
 const secondaryCount = (coreId: string) =>
   EMOTIONS.filter((n) => n.ring === "secondary" && n.coreId === coreId).length;
+
+/**
+ * Where the open core's two word rings meet. Each core has its own number of
+ * words and its own longest word, so no single split suits them all; this picks
+ * the one that lets the smaller of the two rings have the largest type.
+ */
+const splits = new Map<string, number>();
+function focusSplit(coreId: string): number {
+  const known = splits.get(coreId);
+  if (known !== undefined) return known;
+
+  const inCore = EMOTIONS.filter((n) => n.coreId === coreId);
+  const seconds = inCore.filter((n) => n.ring === "secondary");
+  const thirds = inCore.filter((n) => n.ring === "tertiary");
+  const typeSize = (nodes: EmotionNode[], innerRadius: number, outerRadius: number) => {
+    const wedge: WedgeLayout = {
+      id: "",
+      startAngle: 0,
+      endAngle: FOCUS_SPAN / nodes.length,
+      innerRadius,
+      outerRadius,
+      opacity: 1,
+    };
+    const smallest = (orientation: Orientation) =>
+      Math.min(...nodes.map((n) => fitFontSize(labelLines(n.label), wedge, 197, orientation)));
+    return Math.max(smallest("radial"), smallest("tangential"));
+  };
+
+  let best = { split: 0.6, size: 0 };
+  for (let split = 0.45; split <= 0.8; split += 0.005) {
+    const size = Math.min(
+      typeSize(seconds, FOCUS_CORE_RIM, split),
+      typeSize(thirds, split, RIM),
+    );
+    if (size > best.size) best = { split, size };
+  }
+  splits.set(coreId, best.split);
+  return best.split;
+}
 
 /** A collapsed wedge: present in the map, invisible on screen. */
 function parked(id: string, angle: number): WedgeLayout {
@@ -147,6 +184,7 @@ function focusLayout(focusedId: string): Layout {
   // its own position instead of the wheel spinning to meet it.
   const base = overview.get(focusedId)!;
   const centre = (base.startAngle + base.endAngle) / 2;
+  const split = focusSplit(focusedId);
   const focusStart = centre - FOCUS_SPAN / 2;
   const focusEnd = centre + FOCUS_SPAN / 2;
 
@@ -183,8 +221,8 @@ function focusLayout(focusedId: string): Layout {
       id: core.id,
       startAngle: focusStart,
       endAngle: focusEnd,
-      innerRadius: FOCUS_RINGS.core[0],
-      outerRadius: FOCUS_RINGS.core[1],
+      innerRadius: HUB,
+      outerRadius: FOCUS_CORE_RIM,
       opacity: 1,
     });
 
@@ -196,8 +234,8 @@ function focusLayout(focusedId: string): Layout {
         id: second.id,
         startAngle: start,
         endAngle: start + width,
-        innerRadius: FOCUS_RINGS.secondary[0],
-        outerRadius: FOCUS_RINGS.secondary[1],
+        innerRadius: FOCUS_CORE_RIM,
+        outerRadius: split,
         opacity: 1,
       });
       const thirds = EMOTIONS.filter((n) => n.parentId === second.id);
@@ -207,8 +245,8 @@ function focusLayout(focusedId: string): Layout {
           id: third.id,
           startAngle: start + j * thirdWidth,
           endAngle: start + (j + 1) * thirdWidth,
-          innerRadius: FOCUS_RINGS.tertiary[0],
-          outerRadius: FOCUS_RINGS.tertiary[1],
+          innerRadius: split,
+          outerRadius: RIM,
           opacity: 1,
         });
       });

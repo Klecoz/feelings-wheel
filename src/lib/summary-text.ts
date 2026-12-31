@@ -12,10 +12,11 @@ const times = (t: Tally) => (t.count > 1 ? `${t.label} (${t.count})` : t.label);
 export function summaryText(window: SummaryWindow, now: Date): string {
   const summary = summarise(window.entries);
   const count = `${summary.total} ${summary.total === 1 ? "check-in" : "check-ins"}`;
+  const end = longDate(window.to ?? now);
   const lines = [
     window.from
-      ? `Feelings from ${longDate(window.from)} to ${longDate(now)}`
-      : `Feelings up to ${longDate(now)}`,
+      ? `Feelings from ${longDate(window.from)} to ${end}`
+      : `Feelings up to ${end}`,
     count,
     "",
     `Broadly: ${summary.byCore.map(times).join(", ")}`,
@@ -36,6 +37,7 @@ export function summaryText(window: SummaryWindow, now: Date): string {
     });
     const tags = entry.tags.length ? ` [${entry.tags.join(", ")}]` : "";
     lines.push(`${day}: ${words.join(", ")}${tags}`);
+    if (entry.note) lines.push(`  "${entry.note}"`);
   }
   return lines.join("\n");
 }

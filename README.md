@@ -34,22 +34,25 @@ yourself.
   written to distinguish it from its neighbours — the difference between guilty
   ("you did something you believe was wrong") and ashamed ("not that you did
   wrong, but that you are wrong").
-- **Log it.** Optional tags, and a date you can change, so you can catch up on
+- **Search.** Find a word by name, or by describing it.
+- **Log it.** Optional tags, an optional note, and a date you can change, so you can catch up on
   Tuesday for how you felt on Sunday.
-- **Look back.** History newest-first, with everything editable and deletable.
+- **Look back.** History newest-first, with everything editable, and deletes can be undone.
 - **Prepare for a session.** Mark the date of each session; the summary then
   covers exactly the stretch since the last one — which feelings, which words,
   what was going on.
 - **Share just the summary.** "Copy as text" puts it on your clipboard, so you
   can paste it somewhere rather than hand over your unlocked phone.
+- **Look back.** Flip through earlier stretches between sessions, and mark a
+  session you forgot to mark on the day.
 - **Use it anywhere.** Installs to your home screen and works with no signal,
   which is the point in a basement therapy office.
 
 ## What it deliberately does not do
 
-No intensity ratings, no free-text notes, no body map, no accounts, no sync
+No intensity ratings, no body map, no accounts, no sync
 service, no reminders, no dark mode, no analytics. Each was considered and left
-out. The entry format has room for a note if that turns out to be missed.
+out.
 
 ---
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CORE_IDS } from "../data/emotions";
 import { Wheel } from "../components/Wheel";
+import { WordSearch } from "../components/WordSearch";
 import { InfoStrip } from "../components/InfoStrip";
 import { SelectionTray } from "../components/SelectionTray";
 import { SaveSheet } from "../components/SaveSheet";
@@ -71,7 +72,7 @@ function WheelScreen() {
 
   const tags = useMemo(() => knownTags(store.entries), [store.entries]);
 
-  const save = (at: Date, chosenTags: string[]) => {
+  const save = (at: Date, chosenTags: string[], note: string) => {
     const count = selectedIds.length;
     if (editing) {
       const id = editing.id;
@@ -80,6 +81,7 @@ function WheelScreen() {
         updateEntry(current, id, {
           at: at.toISOString(),
           tags: chosenTags,
+          note: note.trim() || undefined,
           emotionIds: words,
         }),
       );
@@ -87,7 +89,7 @@ function WheelScreen() {
       return;
     }
     update((current) =>
-      addEntry(current, createEntry({ emotionIds: selectedIds, tags: chosenTags, at })),
+      addEntry(current, createEntry({ emotionIds: selectedIds, tags: chosenTags, note, at })),
     );
     setSaving(false);
     setSelectedIds([]);
@@ -116,7 +118,16 @@ function WheelScreen() {
             </button>
           </div>
         )}
-        <div className="flex min-h-0 flex-1 items-center justify-center p-2 sm:p-4">
+        <div className="relative flex min-h-0 flex-1 items-center justify-center p-1 sm:p-4">
+          <WordSearch
+            onChoose={(node) => {
+              onFocus(node.coreId);
+              setTouched(node.id);
+              setSelectedIds((current) =>
+                current.includes(node.id) ? current : toggleSelection(current, node.id),
+              );
+            }}
+          />
           <Wheel
             focusedCoreId={focusedCoreId}
             overviewMode={store.overview}
@@ -152,6 +163,7 @@ function WheelScreen() {
           selectedIds={selectedIds}
           initialAt={editing ? new Date(editing.at) : new Date()}
           initialTags={editing ? editing.tags : []}
+          initialNote={editing?.note ?? ""}
           knownTags={tags}
           onCancel={() => setSaving(false)}
           onSave={save}

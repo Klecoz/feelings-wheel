@@ -14,7 +14,7 @@ import { Wedge } from "./Wedge";
 
 const SIZE = 400;
 const CENTRE = SIZE / 2;
-const RADIUS = 188;
+const RADIUS = 197;
 const DURATION = 380;
 
 export interface WheelProps {
@@ -165,6 +165,13 @@ export function Wheel({
     [focusedCoreId, onFocus, onPick],
   );
 
+  // SVG paints in order, so a chosen wedge goes last or its neighbours cover
+  // half of its outline.
+  const ordered = [
+    ...EMOTIONS.filter((node) => !selectedIds.includes(node.id)),
+    ...EMOTIONS.filter((node) => selectedIds.includes(node.id)),
+  ];
+
   return (
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -173,13 +180,16 @@ export function Wheel({
       role="group"
       aria-label="Feelings wheel"
     >
-      {EMOTIONS.map((node) => (
+      {ordered.map((node) => (
         <Wedge
           key={node.id}
           node={node}
           lines={lines.get(node.id)!}
           selected={selectedIds.includes(node.id)}
           dimmed={
+            // Cores stay solid: they are how you move around, and their white
+            // labels are unreadable on a faded colour.
+            node.ring !== "core" &&
             selectedIds.length > 0 &&
             !selectedIds.some((selectedId) => isRelated(selectedId, node.id))
           }

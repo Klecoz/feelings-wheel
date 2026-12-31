@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { paletteFor } from "../data/colors";
-import { longDate } from "../lib/datetime";
-import {
-  markSession,
-  summarise,
-  toLocalDate,
-  windowSinceLastSession,
-  type Tally,
-} from "../lib/sessions";
+import { longDate, relativeDay } from "../lib/datetime";
+import { sessionWindows, summarise, type Tally } from "../lib/sessions";
 import { useStore } from "../lib/store-context";
 import { summaryText } from "../lib/summary-text";
 import { CopySummary } from "../components/CopySummary";
+import { MarkSession } from "../components/MarkSession";
+import { sortEntries } from "../lib/entries";
 import { EmotionChip } from "../components/EmotionChip";
 
 /** A horizontal bar, sized against the largest count in its group. */
@@ -72,39 +68,66 @@ function Tallies({ items, color }: { items: Tally[]; color: (id: string) => stri
 }
 
 export function SummaryScreen() {
-  const { store, update } = useStore();
-  const [justMarked, setJustMarked] = useState(false);
+  const { store } = useStore();
+  const [back, setBack] = useState(0);
 
   // Not memoised: both are a single pass over a few hundred entries, and the
   // window depends on the current time as much as on the store, which is
   // exactly the thing a memo cannot track.
   const now = new Date();
-  const window = windowSinceLastSession(store, now);
+  const windows = sessionWindows(store, now);
+  const index = Math.min(back, windows.length - 1);
+  const window = windows[index]!;
   const summary = summarise(window.entries);
-
-  const today = toLocalDate(now);
-  const alreadyMarkedToday = store.sessions.includes(today);
+  const notes = sortEntries(window.entries).filter((entry) => entry.note).reverse();
+  const count = `${summary.total} ${summary.total === 1 ? "check-in" : "check-ins"}`;
+  const title = !window.to
+    ? window.from
+      ? "Since your last session"
+      : "Everything so far"
+    : window.from
+      ? "Between sessions"
+      : "Before your first session";
 
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-2xl px-4 py-5">
         <header>
-          <h1 className="text-xl font-semibold">
-            {window.fromDate ? "Since your last session" : "Everything so far"}
-          </h1>
+          {windows.length > 1 && (
+            <nav aria-label="Stretches between sessions" className="mb-3 flex justify-between">
+              <button
+                type="button"
+                disabled={index === windows.length - 1}
+                onClick={() => setBack(index + 1)}
+                className="min-h-11 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-sm font-medium disabled:opacity-35"
+              >
+                ‹ Earlier
+              </button>
+              <button
+                type="button"
+                disabled={index === 0}
+                onClick={() => setBack(index - 1)}
+                className="min-h-11 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-sm font-medium disabled:opacity-35"
+              >
+                Later ›
+              </button>
+            </nav>
+          )}
+          <h1 className="text-xl font-semibold">{title}</h1>
           <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-            {window.fromDate
-              ? `From ${longDate(window.from!)} to today — ${summary.total} ${
-                  summary.total === 1 ? "check-in" : "check-ins"
-                }.`
-              : `${summary.total} ${summary.total === 1 ? "check-in" : "check-ins"}. Mark a session below and this will cover just the time since.`}
+            {window.from
+              ? `${longDate(window.from)} to ${window.to ? longDate(window.to) : "today"}, ${count}.`
+              : window.to
+                ? `Up to ${longDate(window.to)}, ${count}.`
+                : `${count}. Mark a session below and this will cover just the time since.`}
           </p>
         </header>
 
         {summary.total === 0 ? (
           <p className="mt-8 text-sm leading-relaxed text-[var(--color-ink-soft)]">
-            Nothing logged in this stretch yet. Anything you save on the wheel
-            from here on will gather in this page, ready for next time.
+            {window.to
+              ? "Nothing was logged in this stretch."
+              : "Nothing logged in this stretch yet. Anything you save on the wheel from here on will gather in this page, ready for next time."}
           </p>
         ) : (
           <>
@@ -152,6 +175,25 @@ export function SummaryScreen() {
               </section>
             )}
 
+            {notes.length > 0 && (
+              <section className="mt-7">
+                <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">In your words</h2>
+                <ul className="space-y-2">
+                  {notes.map((entry) => (
+                    <li key={entry.id} className="rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
+                      <p className="mb-1.5 text-xs text-[var(--color-ink-soft)]">{relativeDay(new Date(entry.at))}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {entry.emotionIds.map((id) => (
+                          <EmotionChip key={id} id={id} />
+                        ))}
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed break-words whitespace-pre-line">{entry.note}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <section className="mt-7 pb-4">
               <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">
                 Every word you used
@@ -172,27 +214,7 @@ export function SummaryScreen() {
           </>
         )}
 
-        <section className="mt-9 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
-          <h2 className="text-sm font-semibold">Had a session?</h2>
-          <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-            Marking it starts a fresh window, so next time this page covers only
-            what happened since.
-          </p>
-          <button
-            type="button"
-            disabled={alreadyMarkedToday}
-            onClick={() => {
-              update((current) => markSession(current, today));
-              setJustMarked(true);
-            }}
-            className="mt-3 min-h-11 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-white disabled:bg-[var(--color-accent-soft)] disabled:text-[var(--color-accent)]"
-          >
-            {alreadyMarkedToday ? "Session marked for today" : "Mark a session today"}
-          </button>
-          {justMarked && !alreadyMarkedToday && (
-            <p className="mt-2 text-sm text-[var(--color-accent)]">Marked.</p>
-          )}
-        </section>
+        <MarkSession />
       </div>
     </div>
   );

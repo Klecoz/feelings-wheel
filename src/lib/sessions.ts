@@ -36,23 +36,41 @@ export function lastSessionBefore(store: Store, now: Date): string | null {
 }
 
 export interface SummaryWindow {
-  /** null means "everything so far" — you have not marked a session yet. */
+  /** null means "from the beginning". */
   from: Date | null;
   fromDate: string | null;
+  /** The session that closed this stretch; null for the one still running. */
+  to: Date | null;
   entries: Entry[];
 }
 
-export function windowSinceLastSession(store: Store, now: Date): SummaryWindow {
-  const marker = lastSessionBefore(store, now);
-  if (!marker) {
-    return { from: null, fromDate: null, entries: [...store.entries] };
+/**
+ * Every stretch between sessions, newest first. The first is always "since your
+ * last session". A session day opens the stretch after it, so each check-in
+ * falls in exactly one. Sessions dated in the future are ignored.
+ */
+export function sessionWindows(store: Store, now: Date): SummaryWindow[] {
+  const today = toLocalDate(now);
+  const marks = store.sessions.filter((date) => date <= today).sort();
+  const windows: SummaryWindow[] = [];
+
+  for (let i = marks.length; i >= 0; i--) {
+    const fromDate = i > 0 ? marks[i - 1]! : null;
+    const from = fromDate ? startOfLocalDay(fromDate) : null;
+    const to = i < marks.length ? startOfLocalDay(marks[i]!) : null;
+    const entries = store.entries.filter((entry) => {
+      const at = Date.parse(entry.at);
+      return (!from || at >= from.getTime()) && (!to || at < to.getTime());
+    });
+    // Nothing before the first session is not a stretch worth showing.
+    if (!from && to && entries.length === 0) continue;
+    windows.push({ from, fromDate, to, entries });
   }
-  const from = startOfLocalDay(marker);
-  return {
-    from,
-    fromDate: marker,
-    entries: store.entries.filter((entry) => Date.parse(entry.at) >= from.getTime()),
-  };
+  return windows;
+}
+
+export function windowSinceLastSession(store: Store, now: Date): SummaryWindow {
+  return sessionWindows(store, now)[0]!;
 }
 
 export interface Tally {

@@ -1,7 +1,7 @@
 import { registerSW } from "virtual:pwa-register";
 
 const isBusy = () =>
-  document.querySelector('[role="dialog"]') !== null ||
+  document.querySelector('[role="dialog"], [data-busy]') !== null ||
   new URLSearchParams(location.search).has("edit");
 
 function reloadWhenIdle(): void {

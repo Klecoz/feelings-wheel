@@ -20,6 +20,7 @@ const CHAR_WIDTH_EM = 0.52;
 const LINE_HEIGHT_EM = 1.15;
 const PADDING = 0.84;
 const MAX_FONT = 16;
+const MAX_CURVED_FONT = 12;
 /** Only a floor for wedges that are hidden and therefore have no room at all. */
 const FALLBACK_FONT = 8;
 
@@ -116,47 +117,34 @@ export function labelStylesFor(
   radius: number,
   linesById: ReadonlyMap<string, string[]>,
 ): Map<string, LabelStyle> {
-  // A group's orientation is settled by its tightest member, so one wide wedge
-  // cannot flip the whole ring into a direction its neighbours have no room for.
-  const tightest = new Map<string, WedgeLayout>();
+  // The whole group shares one direction: whichever lets its most demanding word
+  // be larger. A tie stays radial.
+  const smallest = new Map<string, Record<Orientation, number>>();
   for (const node of EMOTIONS) {
     const wedge = layout.get(node.id);
     // A parked wedge has no room by definition; letting it vote would drag the
     // whole group to nothing.
     if (!wedge || wedge.opacity <= 0.01) continue;
     const key = groupKey(node, focusedCoreId);
-    const held = tightest.get(key);
-    if (!held || wedgeRoom(wedge, radius).arc < wedgeRoom(held, radius).arc) {
-      tightest.set(key, wedge);
-    }
-  }
-
-  const orientations = new Map<string, Orientation>();
-  for (const [key, wedge] of tightest) {
-    orientations.set(key, orientationFor(wedge, radius));
-  }
-
-  const smallest = new Map<string, number>();
-  for (const node of EMOTIONS) {
-    const wedge = layout.get(node.id);
-    if (!wedge || wedge.opacity <= 0.01) continue;
-    const key = groupKey(node, focusedCoreId);
-    const size = fitFontSize(
-      linesById.get(node.id) ?? [node.label],
-      wedge,
-      radius,
-      orientations.get(key) ?? "radial",
-    );
-    smallest.set(key, Math.min(smallest.get(key) ?? Infinity, size));
+    const held = smallest.get(key) ?? { radial: Infinity, tangential: Infinity };
+    const lines = linesById.get(node.id) ?? [node.label];
+    smallest.set(key, {
+      radial: Math.min(held.radial, fitFontSize(lines, wedge, radius, "radial")),
+      tangential: Math.min(held.tangential, fitFontSize(lines, wedge, radius, "tangential")),
+    });
   }
 
   const styles = new Map<string, LabelStyle>();
   for (const node of EMOTIONS) {
     const key = groupKey(node, focusedCoreId);
-    styles.set(node.id, {
-      fontSize: smallest.get(key) ?? FALLBACK_FONT,
-      orientation: orientations.get(key) ?? "radial",
-    });
+    const size = smallest.get(key);
+    const orientation = size && size.tangential > size.radial ? "tangential" : "radial";
+    const fitted = size?.[orientation] ?? FALLBACK_FONT;
+    // The open core's name is a straight word on a tight curve, so its corners
+    // leave the band before its height does. The other cores match it, so the
+    // open one never looks like the lesser heading.
+    const fontSize = focusedCoreId && node.ring === "core" ? Math.min(fitted, MAX_CURVED_FONT) : fitted;
+    styles.set(node.id, { fontSize, orientation });
   }
   return styles;
 }

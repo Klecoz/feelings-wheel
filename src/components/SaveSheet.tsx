@@ -8,9 +8,10 @@ export interface SaveSheetProps {
   selectedIds: string[];
   initialAt: Date;
   initialTags: string[];
+  initialNote: string;
   knownTags: string[];
   onCancel: () => void;
-  onSave: (at: Date, tags: string[]) => void;
+  onSave: (at: Date, tags: string[], note: string) => void;
 }
 
 /**
@@ -23,12 +24,14 @@ export function SaveSheet({
   selectedIds,
   initialAt,
   initialTags,
+  initialNote,
   knownTags,
   onCancel,
   onSave,
 }: SaveSheetProps) {
   const [when, setWhen] = useState(() => toDatetimeLocal(initialAt));
   const [tags, setTags] = useState<string[]>(initialTags);
+  const [note, setNote] = useState(initialNote);
   const [draft, setDraft] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -141,6 +144,17 @@ export function SaveSheet({
           )}
         </div>
 
+        <label className="mt-5 block text-sm font-medium">
+          Note <span className="text-[var(--color-ink-faint)]">(optional)</span>
+          <textarea
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={2}
+            placeholder="What was happening?"
+            className="mt-1.5 block w-full resize-y rounded-xl border border-[var(--color-line)] bg-[var(--color-ground)] px-3 py-2.5 text-base font-normal"
+          />
+        </label>
+
         <div className="mt-6 flex gap-2">
           <button
             type="button"
@@ -152,7 +166,7 @@ export function SaveSheet({
           <button
             type="button"
             disabled={!parsed}
-            onClick={() => parsed && onSave(parsed, tags)}
+            onClick={() => parsed && onSave(parsed, tags, note)}
             className="min-h-12 flex-1 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-semibold text-white disabled:opacity-40"
           >
             Save

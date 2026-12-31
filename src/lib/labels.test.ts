@@ -70,7 +70,8 @@ describe("uniform type per group", () => {
 
   it("keeps the focused core large rather than matching the collar", () => {
     const styles = labelStylesFor(computeLayout("sad"), "sad", 188, LINES);
-    expect(styles.get("sad")!.fontSize).toBeGreaterThan(styles.get("happy")!.fontSize);
+    expect(styles.get("sad")!.fontSize).toBeGreaterThanOrEqual(styles.get("happy")!.fontSize);
+    expect(styles.get("sad")!.fontSize).toBeGreaterThan(styles.get("sad.lonely")!.fontSize);
   });
 
   it("never lets a label overflow the wedge it sits in", () => {

@@ -10,6 +10,7 @@ import {
 export interface DraftEntry {
   emotionIds: string[];
   tags: string[];
+  note?: string;
   at: Date;
 }
 
@@ -19,6 +20,7 @@ export function createEntry(draft: DraftEntry): Entry {
     at: draft.at.toISOString(),
     emotionIds: [...draft.emotionIds],
     tags: normaliseTags(draft.tags),
+    ...(draft.note?.trim() ? { note: draft.note.trim() } : {}),
     createdAt: new Date().toISOString(),
   };
 }
@@ -63,6 +65,15 @@ export function updateEntry(store: Store, id: string, patch: Partial<Omit<Entry,
           }
         : entry,
     ),
+  };
+}
+
+/** Puts deleted entries back, exactly as they were. */
+export function restoreEntries(store: Store, entries: readonly Entry[]): Store {
+  const present = new Set(store.entries.map((entry) => entry.id));
+  return {
+    ...store,
+    entries: [...store.entries, ...entries.filter((entry) => !present.has(entry.id))],
   };
 }
 
