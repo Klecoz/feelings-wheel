@@ -1,5 +1,14 @@
 import { registerSW } from "virtual:pwa-register";
 
+const isBusy = () =>
+  document.querySelector('[role="dialog"]') !== null ||
+  new URLSearchParams(location.search).has("edit");
+
+function reloadWhenIdle(): void {
+  if (isBusy()) setTimeout(reloadWhenIdle, 2000);
+  else location.reload();
+}
+
 /**
  * Apply a new version on the next open, rather than the one after that.
  *
@@ -9,15 +18,13 @@ import { registerSW } from "virtual:pwa-register";
  * offline-first, "your fix arrives eventually" is a bug: a shipped fix has to
  * reach the person who hit the thing it fixes.
  *
- * Reloading is safe here because everything the user has typed is already in
- * localStorage by the time it could fire; there is no unsaved buffer to lose.
+ * The reload waits while a save sheet or an edit is open, since those hold
+ * unsaved work. A plain selection is safe: it is kept as a draft.
  */
 export function keepUpToDate(): void {
-  const updateSW = registerSW({
+  registerSW({
     immediate: true,
-    onNeedRefresh() {
-      void updateSW(true);
-    },
+    onNeedReload: reloadWhenIdle,
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return;
       // A phone keeps this app open for days at a time; without a periodic

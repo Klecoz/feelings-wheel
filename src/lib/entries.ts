@@ -50,12 +50,17 @@ export function addEntry(store: Store, entry: Entry): Store {
   return { ...store, entries: [...store.entries, entry] };
 }
 
-export function updateEntry(store: Store, id: string, patch: Partial<Omit<Entry, "id" | "createdAt">>): Store {
+export function updateEntry(store: Store, id: string, patch: Partial<Omit<Entry, "id" | "createdAt" | "updatedAt">>): Store {
   return {
     ...store,
     entries: store.entries.map((entry) =>
       entry.id === id
-        ? { ...entry, ...patch, tags: patch.tags ? normaliseTags(patch.tags) : entry.tags }
+        ? {
+            ...entry,
+            ...patch,
+            tags: patch.tags ? normaliseTags(patch.tags) : entry.tags,
+            updatedAt: new Date().toISOString(),
+          }
         : entry,
     ),
   };

@@ -40,6 +40,8 @@ yourself.
 - **Prepare for a session.** Mark the date of each session; the summary then
   covers exactly the stretch since the last one — which feelings, which words,
   what was going on.
+- **Share just the summary.** "Copy as text" puts it on your clipboard, so you
+  can paste it somewhere rather than hand over your unlocked phone.
 - **Use it anywhere.** Installs to your home screen and works with no signal,
   which is the point in a basement therapy office.
 
@@ -119,7 +121,7 @@ this wheel: "Embarrassed" appears under both Disgusted and Sad, and
 label would silently merge two different feelings. Once published, an id can
 never change — saved entries point at it.
 
-Import **merges by id** rather than replacing, so carrying the file from your
+Import **merges by id** rather than replacing, and the copy edited last wins, so carrying the file from your
 laptop to your phone cannot delete what the phone already had.
 
 ---

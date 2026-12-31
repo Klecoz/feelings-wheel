@@ -22,6 +22,8 @@ export interface Entry {
   tags: string[];
   /** When the entry was actually written. Never edited. */
   createdAt: string;
+  /** When it was last edited. Absent if it never has been. */
+  updatedAt?: string;
 }
 
 export interface Store {
@@ -81,7 +83,9 @@ export function isEntry(value: unknown): value is Entry {
     e.emotionIds.every(isString) &&
     Array.isArray(e.tags) &&
     e.tags.every(isString) &&
-    isString(e.createdAt)
+    isString(e.createdAt) &&
+    (e.updatedAt === undefined ||
+      (isString(e.updatedAt) && !Number.isNaN(Date.parse(e.updatedAt))))
   );
 }
 

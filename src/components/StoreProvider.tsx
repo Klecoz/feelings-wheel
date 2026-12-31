@@ -19,8 +19,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
    * Without it a second tab silently destroyed the first tab's entries: tab two
    * loaded the store, tab one added a check-in, and tab two's next save wrote
    * its own stale copy back over the top. Which is exactly the data loss the
-   * import merge was written to prevent — the same hole, one layer down. Easy
-   * to hit with the app installed on a phone and open on a laptop.
+   * import merge was written to prevent — the same hole, one layer down. This
+   * is about two tabs of one browser; separate devices never share storage.
    */
   const update = useCallback((fn: (store: Store) => Store) => {
     try {

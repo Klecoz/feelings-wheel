@@ -42,19 +42,23 @@ export function suggestedFilename(now: Date = new Date()): string {
 export interface ImportResult {
   store: Store;
   added: number;
+  /** Already here, but edited more recently in the file. */
+  updated: number;
   skipped: number;
   sessionsAdded: number;
 }
 
 export class ImportError extends Error {}
 
+const lastTouched = (entry: Entry) => Date.parse(entry.updatedAt ?? entry.createdAt) || 0;
+
 /**
  * Merge by id rather than replace. Importing the laptop's file onto the phone
  * must not delete what the phone already holds — that would turn a sync into
  * silent data loss, which is the worst thing this app could do.
  *
- * An id present on both sides keeps the copy already here. Entries are
- * immutable enough that a conflict means "same entry", not "newer version".
+ * An id present on both sides keeps whichever copy was edited last, so a
+ * correction made on one device reaches the other. A tie keeps the local copy.
  */
 export function importJson(text: string, existing: Store): ImportResult {
   let raw: unknown;
@@ -81,6 +85,14 @@ export function importJson(text: string, existing: Store): ImportResult {
 
   const known = new Set(existing.entries.map((entry) => entry.id));
   const fresh = incoming.entries.filter((entry) => !known.has(entry.id));
+  const incomingById = new Map(incoming.entries.map((entry) => [entry.id, entry]));
+  let updated = 0;
+  const kept = existing.entries.map((entry) => {
+    const other = incomingById.get(entry.id);
+    if (!other || lastTouched(other) <= lastTouched(entry)) return entry;
+    updated++;
+    return other;
+  });
   const sessions = new Set(existing.sessions);
   const sessionsBefore = sessions.size;
   for (const date of incoming.sessions) sessions.add(date);
@@ -88,14 +100,15 @@ export function importJson(text: string, existing: Store): ImportResult {
   return {
     store: {
       version: existing.version,
-      entries: [...existing.entries, ...fresh],
+      entries: [...kept, ...fresh],
       sessions: [...sessions].sort(),
       // Kept from this device. How the wheel looks here is a preference of
       // this screen, not part of the record being carried over.
       overview: existing.overview,
     },
     added: fresh.length,
-    skipped: incoming.entries.length - fresh.length,
+    updated,
+    skipped: incoming.entries.length - fresh.length - updated,
     sessionsAdded: sessions.size - sessionsBefore,
   };
 }

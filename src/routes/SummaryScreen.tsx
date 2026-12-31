@@ -9,6 +9,8 @@ import {
   type Tally,
 } from "../lib/sessions";
 import { useStore } from "../lib/store-context";
+import { summaryText } from "../lib/summary-text";
+import { CopySummary } from "../components/CopySummary";
 import { EmotionChip } from "../components/EmotionChip";
 
 /** A horizontal bar, sized against the largest count in its group. */
@@ -106,6 +108,7 @@ export function SummaryScreen() {
           </p>
         ) : (
           <>
+            <CopySummary text={summaryText(window, now)} />
             <section className="mt-7">
               <h2 className="mb-2 text-sm font-semibold text-[var(--color-ink-soft)]">
                 Which feelings, broadly

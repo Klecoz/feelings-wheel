@@ -42,9 +42,10 @@ export function SettingsScreen() {
         return result.store;
       });
       setMessage(
-        result.added === 0 && result.sessionsAdded === 0
+        result.added === 0 && result.updated === 0 && result.sessionsAdded === 0
           ? "Nothing new in that file — everything in it was already here."
           : `Added ${result.added} new check-ins` +
+              (result.updated ? `, updated ${result.updated} with newer edits` : "") +
               (result.skipped ? `, skipped ${result.skipped} already here` : "") +
               (result.sessionsAdded ? `, and ${result.sessionsAdded} session dates` : "") +
               ".",

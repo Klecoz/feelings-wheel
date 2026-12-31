@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CORE_IDS } from "../data/emotions";
 import { Wheel } from "../components/Wheel";
@@ -8,6 +8,7 @@ import { SaveSheet } from "../components/SaveSheet";
 import { toggleSelection } from "../lib/selection";
 import { addEntry, createEntry, knownTags, updateEntry } from "../lib/entries";
 import { relativeDay } from "../lib/datetime";
+import { loadDraft, saveDraft } from "../lib/draft";
 import { useStore } from "../lib/store-context";
 
 /**
@@ -38,8 +39,13 @@ function WheelScreen() {
   // the edit id, so switching to a different entry remounts and reseeds rather
   // than needing an effect to reconcile the two.
   const [selectedIds, setSelectedIds] = useState<string[]>(
-    () => editing?.emotionIds ?? [],
+    () => editing?.emotionIds ?? loadDraft(),
   );
+  // Edits are left out: a half-changed old entry should not become a new one.
+  const isEditing = editing !== undefined;
+  useEffect(() => {
+    if (!isEditing) saveDraft(selectedIds);
+  }, [isEditing, selectedIds]);
   const [touched, setTouched] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
@@ -77,8 +83,6 @@ function WheelScreen() {
           emotionIds: words,
         }),
       );
-      setSaving(false);
-      setSelectedIds([]);
       navigate("/history");
       return;
     }
@@ -105,10 +109,7 @@ function WheelScreen() {
             </span>
             <button
               type="button"
-              onClick={() => {
-                setSelectedIds([]);
-                navigate("/history");
-              }}
+              onClick={() => navigate("/history")}
               className="min-h-9 rounded-lg border border-[var(--color-accent)] px-3 text-xs font-medium text-[var(--color-accent)]"
             >
               Cancel
