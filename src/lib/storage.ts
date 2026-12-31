@@ -33,6 +33,11 @@ export interface Store {
   entries: Entry[];
   /** Local dates ("YYYY-MM-DD") you marked as a therapy session. */
   sessions: string[];
+  /**
+   * Deleted check-ins, id to when. Only that much is kept, never the content:
+   * it stops an older file from bringing one back on import.
+   */
+  deleted: Record<string, string>;
   /** How much of the wheel the resting screen shows. See OverviewMode. */
   overview: OverviewMode;
 }
@@ -41,6 +46,7 @@ export const emptyStore = (): Store => ({
   version: SCHEMA_VERSION,
   entries: [],
   sessions: [],
+  deleted: {},
   overview: "full",
 });
 
@@ -66,10 +72,20 @@ export function parseStore(raw: unknown): Store {
     version: SCHEMA_VERSION,
     entries,
     sessions: [...new Set(sessions)].sort(),
+    deleted: parseDeleted(candidate.deleted),
     // Anything unrecognised - including data written before this setting
     // existed - falls back to the wheel the app has always shown.
     overview: candidate.overview === "cores" ? "cores" : "full",
   };
+}
+
+function parseDeleted(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(raw).filter(
+      (pair): pair is [string, string] => isString(pair[1]) && !Number.isNaN(Date.parse(pair[1])),
+    ),
+  );
 }
 
 export function isEntry(value: unknown): value is Entry {

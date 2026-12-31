@@ -41,14 +41,15 @@ export function SettingsScreen() {
         result = importJson(text, current);
         return result.store;
       });
+      const n = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+      const changes = [
+        result.added && `${n(result.added, "check-in")} added`,
+        result.updated && `${n(result.updated, "check-in")} updated`,
+        result.removed && `${n(result.removed, "check-in")} removed (deleted on the other device)`,
+        result.sessionsAdded && `${n(result.sessionsAdded, "session date")} added`,
+      ].filter(Boolean);
       setMessage(
-        result.added === 0 && result.updated === 0 && result.sessionsAdded === 0
-          ? "Nothing new in that file — everything in it was already here."
-          : `Added ${result.added} new check-ins` +
-              (result.updated ? `, updated ${result.updated} with newer edits` : "") +
-              (result.skipped ? `, skipped ${result.skipped} already here` : "") +
-              (result.sessionsAdded ? `, and ${result.sessionsAdded} session dates` : "") +
-              ".",
+        changes.length ? `${changes.join(", ")}.` : "Nothing in that file was new.",
       );
     } catch (error) {
       setProblem(
@@ -126,8 +127,8 @@ export function SettingsScreen() {
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-[var(--color-ink-faint)]">
-            Importing adds to what is here — it never replaces it, so carrying the
-            file between your phone and laptop cannot delete anything.
+            Importing combines the file with what is here. The latest edit wins,
+            and anything you deleted on one device is deleted on the other.
           </p>
 
           {message && <p className="mt-3 text-sm text-[var(--color-accent)]">{message}</p>}

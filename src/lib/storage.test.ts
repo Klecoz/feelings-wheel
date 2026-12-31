@@ -30,7 +30,7 @@ describe("storage round-trip", () => {
   });
 
   it("saves and reloads exactly what it was given", () => {
-    const store: Store = { version: 1, entries: [entry()], sessions: ["2026-08-01"], overview: "full" };
+    const store: Store = { version: 1, entries: [entry()], sessions: ["2026-08-01"], deleted: {}, overview: "full" };
     saveStore(store);
     expect(loadStore()).toEqual(store);
   });

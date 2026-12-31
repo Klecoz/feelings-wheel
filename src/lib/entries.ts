@@ -71,14 +71,20 @@ export function updateEntry(store: Store, id: string, patch: Partial<Omit<Entry,
 /** Puts deleted entries back, exactly as they were. */
 export function restoreEntries(store: Store, entries: readonly Entry[]): Store {
   const present = new Set(store.entries.map((entry) => entry.id));
+  const back = new Set(entries.map((entry) => entry.id));
   return {
     ...store,
+    deleted: Object.fromEntries(Object.entries(store.deleted).filter(([id]) => !back.has(id))),
     entries: [...store.entries, ...entries.filter((entry) => !present.has(entry.id))],
   };
 }
 
 export function deleteEntry(store: Store, id: string): Store {
-  return { ...store, entries: store.entries.filter((entry) => entry.id !== id) };
+  return {
+    ...store,
+    entries: store.entries.filter((entry) => entry.id !== id),
+    deleted: { ...store.deleted, [id]: new Date().toISOString() },
+  };
 }
 
 /** Every tag you have used, most-used first, for the tag suggestions. */

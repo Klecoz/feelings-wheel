@@ -125,7 +125,7 @@ label would silently merge two different feelings. Once published, an id can
 never change — saved entries point at it.
 
 Import **merges by id** rather than replacing, and the copy edited last wins, so carrying the file from your
-laptop to your phone cannot delete what the phone already had.
+laptop to your phone keeps what the phone already had. Deletions carry over too.
 
 ---
 
